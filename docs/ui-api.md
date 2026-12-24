@@ -111,14 +111,14 @@ Ne lance jamais les deux premiers contre un robot.
 
 ## Essai sur le robot
 
-1. Robot sur cales, arrêt d'urgence à portée. Note la branche en cours : `git branch --show-current`.
-2. `git fetch origin dev_ui_decoupling && git checkout dev_ui_decoupling && sudo systemctl restart UI`
+1. Robot sur cales, arrêt d'urgence à portée.
+2. Installe l'essai dans une copie, sans toucher à `field` : `deploy/robot-trial/README.md`.
 3. `/` doit marcher comme avant. Puis `python3 tests/ui_api/check_robot.py http://ROBOT`.
 4. Sur `/ui/`, dans l'ordre : contrôle, tension, GPS, zones, réglages, joystick (lâcher, couper le Wi-Fi), stop pendant
    le travail, puis au sol : création de zone et stop, départ, reprise.
 5. Compare le délai du joystick avec `/`.
 
-Retour arrière immédiat : ouvrir `/`. Complet : `git checkout ANCIENNE_BRANCHE && sudo systemctl restart UI`.
+Retour arrière immédiat : ouvrir `/`. Complet : `essai-ui.sh arreter`, ou redémarrer le robot.
 Pour couper seulement l'API : retirer l'appel `self.__init_ui_api()` dans `application.py`.
 
 ## Problèmes connus, non corrigés ici
