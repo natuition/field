@@ -9,6 +9,7 @@ E=~/essai_outil/deploy/robot-trial/essai-ui.sh
 $E etat         # ne change rien
 $E preparer     # copie : le robot continue de marcher comme avant
 $E demarrer     # robot sur cales, à l'arrêt
+$E actualiser   # dernière version de la branche, sans tout recopier
 $E arreter      # retour à la production
 $E supprimer    # efface la copie ; puis rm -rf ~/essai_outil
 ```
@@ -24,4 +25,4 @@ Ce qui reste commun aux deux versions :
 Les journaux et les photos ne sont pas copiés.
 
 Les zones, réglages et calibrations changés pendant l'essai restent dans la copie, et disparaissent avec elle.
-Script essayé sur un faux dossier de robot, avec un vrai systemd (Debian 13), jamais sur un robot.
+Script utilisé sur SN030 depuis le 24/12/2026, sauf `actualiser`, `arreter` et `supprimer`, essayés sur un faux robot ou pas encore.

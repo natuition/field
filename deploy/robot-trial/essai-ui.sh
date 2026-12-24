@@ -3,11 +3,12 @@
 #
 #   essai-ui.sh etat                  ne change rien, montre la version du robot et la place
 #   essai-ui.sh preparer [BRANCHE]    copie le dossier, puis change de branche dans la copie
+#   essai-ui.sh actualiser [BRANCHE]  met la copie à la dernière version de la branche, puis relance l'interface si elle sert
 #   essai-ui.sh demarrer              le service UI utilise la copie, jusqu'au prochain redémarrage
 #   essai-ui.sh arreter               le service UI reprend le dossier de production
 #   essai-ui.sh supprimer             efface la copie
 #
-# À lancer avec le compte du robot, robot à l'arrêt : demarrer et arreter relancent l'interface.
+# À lancer avec le compte du robot, robot à l'arrêt : actualiser, demarrer et arreter relancent l'interface.
 set -euo pipefail
 
 prod="${ROBOT_PROD:-/home/violette/field}"
@@ -61,6 +62,18 @@ preparer() {
     echo "Prêt : $copie, $(version "$copie")"
 }
 
+actualiser() {
+    branche="${1:-dev_ui_decoupling}"
+    [ -d "$copie/.git" ] || erreur "lance d'abord preparer"
+    cd "$copie"
+    git fetch origin "$branche"
+    # Les zones et réglages modifiés dans la copie sont gardés ; s'ils gênent, rien ne change.
+    git checkout -q -B "$branche" FETCH_HEAD || erreur "des fichiers modifiés dans la copie gênent"
+    ! git submodule status | grep -q '^[+U]' || erreur "shared_class n'est pas à la bonne version"
+    echo "À jour : $copie, $(version "$copie")"
+    if actif; then relancer; echo "Interface relancée."; fi
+}
+
 demarrer() {
     [ -f "$copie/uiWebRobot/application.py" ] || erreur "lance d'abord preparer"
     sudo mkdir -p "$(dirname "$reglage")"
@@ -84,6 +97,6 @@ supprimer() {
 
 case "${1:-}" in
     etat | demarrer | arreter | supprimer) "$1" ;;
-    preparer) preparer "${2:-}" ;;
-    *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    preparer | actualiser) "$1" "${2:-}" ;;
+    *) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac
