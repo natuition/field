@@ -7,10 +7,9 @@ import { closeChecklist, drawChecklist, openChecklist } from "./checklist.js";
 import { map } from "./map.js";
 import { setFullScreenButton } from "./screen.js";
 
-// A robot without a position sends nothing. While it waits, positions come every second or so;
-// in the other states it may be silent for longer without any problem.
-const GPS_SILENCE = { wait_working: 5000 };
-const GPS_SILENCE_OTHER = 20000;
+// A robot without a position sends nothing. Silence only means "no GPS" in the states that send
+// positions all the time: while a zone is created, the robot keeps them for itself.
+const GPS_SILENCE = { wait_working: 5000, working: 20000 };
 const RESTART_LIMIT = 40000;
 const LEGACY = { calibrate: "calibrate", actuator_screening: "actuator_screening" };
 const GPS = {
@@ -33,6 +32,7 @@ let gps = "no_gps";
 let restarting = false; // asked from the error page
 let gpsTimer = null;
 let lastGps = { quality: 0, time: -Infinity };
+let stateTime = -Infinity; // when this page saw the state change
 let fields = { current: null, fields: [] };
 let launching = false; // this page saw the work being launched and waits for main.py
 let length = null; // last length given by the robot
@@ -198,6 +198,7 @@ async function setState(next) {
 
     if (previous && previous.state !== next.state) {
         closeQuestion();
+        stateTime = performance.now();
         checkGps();
         if (next.state === "working") clearStatistics();
         if (["working", "wait_working"].includes(next.state)) loadTrack();
@@ -232,13 +233,13 @@ function setGps(quality, age = 0) {
     checkGps();
 }
 
-/* Also called when the state changes, because the limit depends on it */
+/* A new state gets the whole delay before its silence counts */
 function checkGps() {
     clearTimeout(gpsTimer);
-    const limit = GPS_SILENCE[state && state.state] || GPS_SILENCE_OTHER;
-    const left = lastGps.time + limit - performance.now();
+    const limit = GPS_SILENCE[state && state.state] || Infinity;
+    const left = Math.max(lastGps.time, stateTime) + limit - performance.now();
     gps = left > 0 && GPS[lastGps.quality] ? GPS[lastGps.quality][0] : "no_gps";
-    if (left > 0) gpsTimer = setTimeout(checkGps, left);
+    if (left > 0 && left < Infinity) gpsTimer = setTimeout(checkGps, left);
     drawGps();
 }
 

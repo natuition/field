@@ -239,6 +239,14 @@ class ScreensTest(PhoneTest):
         self.fault("bumper", False)
         expect(self.page.locator("#start")).to_be_enabled()
 
+    def test_gps_kept_while_creating_a_zone(self):
+        """The robot sends no position meanwhile: this is not a loss of GPS."""
+        self.open_main()
+        self.page.locator("#field_button").click()
+        expect(self.page.locator("#field_button")).to_have_text("Arrêt")
+        self.page.wait_for_timeout(22000)
+        expect(self.page.locator("#gps_quality_indicator_text")).to_have_text("RTK")
+
     def test_gps_lost(self):
         self.open_main()
         self.fault("gps_lost")
