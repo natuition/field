@@ -106,6 +106,7 @@ class PhoneTest(unittest.TestCase):
         for box in BOXES:
             self.page.locator("#view_check .checkbox__item", has_text=box).click()
         self.page.locator("#checkbutton").click()
+        expect(self.page.locator("#view_main")).to_be_visible()
         expect(self.page.locator("#start")).to_be_enabled()
         expect(self.page.locator("#gps_quality_indicator_text")).to_have_text("RTK")
 
@@ -356,11 +357,23 @@ class ScreenHeightTest(PhoneTest):
 
 class HomeScreenTest(PhoneTest):
 
-    def test_status_bar(self):
-        """Opened from an iPhone icon, the page starts behind the clock."""
+    def setUp(self):
+        super().setUp()
         self.page.set_viewport_size({"width": 393, "height": 852})
         self.page.add_init_script("""
             Object.defineProperty(Navigator.prototype, "standalone", { get: () => true });""")
+
+    def test_page_below_the_clock(self):
+        """Older icon: 100vh is the whole screen, the page has less. Seen on a real iPhone."""
+        self.page.add_init_script("""
+            Object.defineProperty(window, "innerHeight", { get: () => 793 });""")
+        self.open_main()
+        start = self.page.locator("#start").bounding_box()
+        self.assertAlmostEqual(start["y"] + start["height"], 793 - 11, delta=2)
+        self.assertEqual(self.page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(71, 168, 87)")
+        self.shot("25-accueil-sous-heure")
+
+    def test_page_behind_the_clock(self):
         self.context.new_cdp_session(self.page).send(
             "Emulation.setSafeAreaInsetsOverride", {"insets": {"top": 59, "bottom": 34}})
         self.open_checklist()

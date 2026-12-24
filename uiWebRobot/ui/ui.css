@@ -17,12 +17,29 @@ body,
     min-height: var(--screen-height, 100%);
 }
 
-/* The phone tints its status bar with the background of the page */
-html { background-color: #47a857; }
+/* The phone tints its status bar with the background of the page, or with what is fixed at the top */
+html { --status-bar: env(safe-area-inset-top, 0px); }
 
-body {
+html,
+body { background-color: #47a857; }
+
+.main,
+.landscape {
     isolation: isolate; /* the green band of the header stays above this white */
+    min-height: var(--screen-height, 100%);
     background-color: #fff;
+}
+
+.installed body::before {
+    content: "";
+    position: fixed;
+    z-index: 400;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: max(6px, env(safe-area-inset-top));
+    background-color: #47a857;
+    pointer-events: none;
 }
 
 .header { padding-top: env(safe-area-inset-top); }

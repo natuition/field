@@ -10,13 +10,18 @@ const installed = navigator.standalone === true || matchMedia("(display-mode: st
 // does not follow them: the buttons at the bottom would stay in the middle of nowhere.
 let smallest = Infinity;
 
-/* Opened from the home screen there is no bar, and an iPhone may leave its status bar out of innerHeight. */
+/* Opened from the home screen of an iPhone, the page starts either behind the clock, and innerHeight may
+   leave the status bar out, or below it, and 100vh is then too high. It depends on the age of the icon. */
 function fit() {
     if (innerHeight > innerWidth) smallest = Math.min(smallest, innerHeight);
-    document.documentElement.style.setProperty("--screen-height", installed ? "100vh" : innerHeight + "px");
+    const root = document.documentElement;
+    const behindClock = installed && parseFloat(getComputedStyle(root).getPropertyValue("--status-bar")) > 0;
+    root.style.setProperty("--screen-height", behindClock ? "100vh" : innerHeight + "px");
 }
 
-addEventListener("resize", fit);
+document.documentElement.classList.toggle("installed", installed);
+
+for (const event of ["resize", "load", "pageshow"]) addEventListener(event, fit);
 if (window.visualViewport) visualViewport.addEventListener("resize", fit);
 fit();
 
