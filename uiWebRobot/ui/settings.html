@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <title>Violette</title>
+    <!-- Shared with the legacy page. Every address is relative: this page can be served by another machine. -->
+    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="ui.css">
+    <link rel="shortcut icon" href="../static/icon.png">
+    <!-- Loaded aside: without Internet the page must not wait for it. -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <script defer src="../static/fontawesome/solid.min.js"></script>
+    <script defer src="../static/fontawesome/fontawesome.min.js"></script>
+    <script defer src="../static/js/socket.io.min.js"></script>
+    <script type="module" src="js/settings.js"></script>
+</head>
+
+<body>
+    <div id="popup_modal" style="display:none">
+        <div id="popup_modal_alert" class="alert" role="alert">
+            <p id="popup_modal_text"></p>
+        </div>
+    </div>
+    <div class="main" id="view_settings">
+        <header class="header header__begin header__color--checklist">
+            <div class="header__info">
+                <div class="header__info--logo">
+                    <img src="../static/logo.png" alt="Logo">
+                </div>
+                <div class="header__info--model--voltage">
+                    <div class="header__info--model">
+                        <p data-serial></p>
+                    </div>
+                </div>
+            </div>
+            <div class="header__title" data-text="Settings"></div>
+        </header>
+        <section class="setting" id="settings"></section>
+    </div>
+</body>
+
+</html>

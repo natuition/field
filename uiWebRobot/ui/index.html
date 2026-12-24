@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <title>Violette</title>
+    <!-- Shared with the legacy page. Every address is relative: this page can be served by another machine. -->
+    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="ui.css">
+    <link rel="shortcut icon" href="../static/icon.png">
+    <!-- Loaded aside: without Internet the page must not wait for it. -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <script defer src="../static/fontawesome/solid.min.js"></script>
+    <script defer src="../static/fontawesome/fontawesome.min.js"></script>
+    <script defer src="../static/js/socket.io.min.js"></script>
+    <script defer src="../static/js/joy.js"></script>
+    <script defer src="../static/js/Chart.min.js"></script>
+    <script defer src="../static/js/chartjs-plugin-doughnutlabel.min.js"></script>
+    <script type="module" src="js/main.js"></script>
+</head>
+
+<body>
+    <div id="popup_modal" style="display:none">
+        <div id="popup_modal_alert" class="alert" role="alert">
+            <p id="popup_modal_text"></p>
+        </div>
+    </div>
+
+    <!-- Main screen -->
+    <div class="main display-none" id="view_main">
+        <header class="header header__begin">
+            <div class="header__color"></div>
+            <div class="header_top_info">
+                <div class="header_logo_container">
+                    <img src="../static/logo_blanc.svg" alt="Logo Natuition" class="header_logo_img">
+                </div>
+                <div class="info_container" id="gps_indicator">
+                    <img src="../static/satellite.svg" alt="GPS" class="gps_icon">
+                    <p id="gps_quality_indicator_text"></p>
+                </div>
+                <div class="header__info--voltage">
+                    <p class="voltage"><i class="fas fa-spinner fa-spin" style="color: #fff;"></i></p>
+                </div>
+                <div class="header__info--model" id="open_settings">
+                    <p data-serial></p>
+                </div>
+            </div>
+            <div class="header__map">
+                <div id="map__header"></div>
+            </div>
+        </header>
+        <section id="ruler" class="ruler" style="padding: 5px 20px; justify-content: center;">
+            <div class="ruler__main">
+                <div class="ruler__main--assets">
+                    <div class="ruler__assets--title">
+                        <p data-text="Length"></p>
+                        <span id="length_value"></span>
+                    </div>
+                    <div class="ruler__assets--line">
+                        <input type="range" id="length">
+                    </div>
+                </div>
+                <div class="ruler__main--button">
+                    <button id="field_button" class="unselectable">
+                        <span class="submit"></span>
+                        <span class="loading"><i class="fas fa-sync-alt fa-spin"></i></span>
+                <span class="check"><i class="fas fa-check scale"></i></span>
+                    </button>
+                    <button id="remove_field" class="unselectable arret" style="padding:10px!important;">
+                        <span class="submit">
+                            <svg id="trash" xmlns="http://www.w3.org/2000/svg" fill="#FFF" viewBox="0 0 24 24"
+                                width="24px" height="24px" style="margin:0;">
+                                <path d="M 10 2 L 9 3 L 4 3 L 4 5 L 20 5 L 20 3 L 15 3 L 14 2 L 10 2 z M 5 7 L 5 22 L 19 22 L 19 7 L 5 7 z M 8 9 L 10 9 L 10 20 L 8 20 L 8 9 z M 14 9 L 16 9 L 16 20 L 14 20 L 14 9 z" />
+                            </svg>
+                        </span>
+                    </button>
+                    <img id="wheels" class="unselectable" src="../static/lock.png" height="30" width="30" alt="">
+                </div>
+                <div id="choose_field_selector" class="checklist__select">
+                    <div class="checklist__select--role">
+                        <select id="field_selector"
+                            style="background-color: rgb(238 240 243)!important; border-radius:20px; margin-top:5px;"></select>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#9ca2b4" class="bi bi-caret-down-fill position-absolute" viewBox="0 0 16 16">
+                            <path d="M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div id="joystick" class="status unselectable"></div>
+        <section id="statistics" class="status__active display-none"
+            style="margin-top: 10px; flex-wrap: wrap; flex-grow: 1;">
+            <canvas id="pieChart" width="155" height="155" class="status__active--circle"></canvas>
+            <div class="status__active--time">
+                <div class="status__time--top">
+                    <p id="workTime">Time: <span id="workTimeValue">00:00:00</span></p>
+                </div>
+                <div class="status__time--bottom" id="plants"></div>
+            </div>
+        </section>
+        <div class="begin__button">
+            <button id="start" class="unselectable">
+                <span class="submit"></span>
+                <span class="loading"><i class="fas fa-sync-alt fa-spin"></i></span>
+                <span class="check"><i class="fas fa-check scale"></i></span>
+            </button>
+            <button id="demo_resume" class="begin__button--demo unselectable display-none">
+                <span class="submit">➲</span>
+            </button>
+            <button id="continue" class="unselectable">
+                <span class="submit"></span>
+                <span class="loading"><i class="fas fa-sync-alt fa-spin"></i></span>
+                <span class="check"><i class="fas fa-check scale"></i></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Checklist before start -->
+    <div class="main display-none" id="view_check">
+        <header class="header header__begin header__color--checklist">
+            <div class="header__info">
+                <div class="header__info--logo">
+                    <img src="../static/logo.png" alt="Logo">
+                </div>
+                <div class="header__info--voltage">
+                    <p class="voltage"><i class="fas fa-spinner fa-spin" style="color: #fff;"></i></p>
+                </div>
+                <div class="header__info--model--voltage">
+                    <div class="header__info--model" data-restart>
+                        <p data-serial></p>
+                    </div>
+                </div>
+            </div>
+            <div class="header__title" data-text="Checklist before start"></div>
+            <div class="header__subtitle--checklist"
+                data-text="Please ensure all further steps before starting VIOLETTE"></div>
+        </header>
+        <section class="checklist">
+            <div class="checkbox">
+                <label class="checkbox__item">
+                    <p class="checkbox__item--title unselectable" data-text="Open middle cover"></p>
+                    <input type="checkbox" id="opencover">
+                    <span class="checkmark">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#47a857" class="bi bi-check" viewBox="0 0 16 16">
+                            <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
+                        </svg>
+                    </span>
+                </label>
+            </div>
+            <div class="checkbox">
+                <label class="checkbox__item">
+                    <p class="checkbox__item--title unselectable" data-text="Verify XY"></p>
+                    <input type="checkbox" id="XY">
+                    <span class="checkmark">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#47a857" class="bi bi-check" viewBox="0 0 16 16">
+                            <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
+                        </svg>
+                    </span>
+                </label>
+            </div>
+            <div class="checkbox">
+                <label class="checkbox__item">
+                    <p class="checkbox__item--title unselectable" data-text="Verify corkscrew"></p>
+                    <input type="checkbox" id="Z">
+                    <span class="checkmark">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#47a857" class="bi bi-check" viewBox="0 0 16 16">
+                            <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
+                        </svg>
+                    </span>
+                </label>
+            </div>
+            <div class="checkbox">
+                <label class="checkbox__item">
+                    <p class="checkbox__item--title unselectable" data-text="Verify camera"></p>
+                    <input type="checkbox" id="camera">
+                    <span class="checkmark">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#47a857" class="bi bi-check" viewBox="0 0 16 16">
+                            <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
+                        </svg>
+                    </span>
+                </label>
+            </div>
+            <div id="cam_div">
+                <img id="frameCam" src="../static/loading.gif" alt="" style="width: 80%; border-radius: 20px;">
+                <div>
+                    <p id="no_cam" style="margin-top: 10px;" data-text="Waiting camera"></p>
+                </div>
+            </div>
+            <div class="checkbox">
+                <label class="checkbox__item">
+                    <p class="checkbox__item--title unselectable" data-text="Close middle cove"></p>
+                    <input type="checkbox" id="closecover">
+                    <span class="checkmark">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#47a857" class="bi bi-check" viewBox="0 0 16 16">
+                            <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
+                        </svg>
+                    </span>
+                </label>
+            </div>
+            <div class="checkbox">
+                <label class="checkbox__item">
+                    <p class="checkbox__item--title unselectable" data-text="Wheels straight"></p>
+                    <input type="checkbox" id="wheelsStraight">
+                    <span class="checkmark">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#47a857" class="bi bi-check" viewBox="0 0 16 16">
+                            <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
+                        </svg>
+                    </span>
+                </label>
+            </div>
+            <div class="checklist__select">
+                <div class="checklist__select--title" data-text="AI_selector"></div>
+                <div class="checklist__select--role">
+                    <select id="AI_selector"></select>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#9ca2b4" class="bi bi-caret-down-fill position-absolute" viewBox="0 0 16 16">
+                            <path d="M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"></path>
+                        </svg>
+                </div>
+            </div>
+            <button id="checkbutton" class="finish__check unselectable disabled" disabled>
+                <span class="submit" data-text="Finish check"></span>
+                <span class="loading"><i class="fas fa-sync-alt fa-spin"></i></span>
+                <span class="check"><i class="fas fa-check scale"></i></span>
+            </button>
+        </section>
+    </div>
+
+    <!-- Error -->
+    <div class="main display-none" id="view_error">
+        <header class="header header__begin header__color--checklist">
+            <div class="header__info">
+                <div class="header__info--logo">
+                    <img src="../static/logo.png" alt="Logo">
+                </div>
+                <div class="header__info--model--voltage">
+                    <div class="header__info--model">
+                        <p data-serial></p>
+                    </div>
+                </div>
+            </div>
+            <div class="header__title" data-text="Error_500"></div>
+        </header>
+        <section class="checklist">
+            <p id="error_reason" class="checkbox__item--title" style="color:rgb(156, 156, 156); font-style: italic;"></p>
+        </section>
+    </div>
+
+    <div class="landscape">
+        <header class="header header__begin">
+            <div class="header__color"></div>
+            <div class="header__info">
+                <div class="header__info--logo">
+                    <img src="../static/logo.png" alt="Logo">
+                </div>
+                <div class="header__info--model--voltage">
+                    <div class="header__info--model" data-restart>
+                        <p data-serial></p>
+                    </div>
+                </div>
+            </div>
+            <div class="header__title" data-text="no_landscape"></div>
+        </header>
+    </div>
+</body>
+
+</html>

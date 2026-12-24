@@ -1,0 +1,19 @@
+/* Only what style.css, shared with the legacy page, does not cover. */
+
+/* The map was an iframe */
+#map__header {
+    position: relative;
+    overflow: hidden;
+    background-color: #5d6b45;
+}
+
+#map__header canvas.plan {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The joystick must not scroll the page */
+#joystick canvas {
+    touch-action: none;
+}
