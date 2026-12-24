@@ -178,6 +178,13 @@ class ScreensTest(PhoneTest):
         expect(self.page.locator("#continue")).to_be_disabled()
         expect(length).to_be_hidden()
 
+    def test_refusal_is_translated(self):
+        self.open_main()
+        self.page.route("**/api/v1/wheels", lambda route: route.fulfill(
+            status=409, json={"error": {"code": "busy", "message": "command in progress: start"}}))
+        self.page.locator("#wheels").click()
+        expect(self.page.locator("#notice_text")).to_have_text("Le robot est occupé, réessayez dans un instant.")
+
     def test_choose_then_remove_zone(self):
         self.open_main()
         self.page.locator("#field_selector").select_option("Zone démo 2")
@@ -199,6 +206,7 @@ class ScreensTest(PhoneTest):
         expect(self.page.locator("#statistics")).to_be_visible()
         expect(self.page.locator("#start")).to_have_text("Arrêt")
         self.page.wait_for_timeout(10000)
+        expect(self.page.locator("#workTime")).to_contain_text("Durée :")
         self.shot("08-travail")
         self.page.reload()  # another phone, or the same one after a call
         expect(self.page.locator("#start")).to_have_text("Arrêt")

@@ -1,6 +1,6 @@
 import { robot } from "./robot-client.js";
 import { loadTexts, text } from "./texts.js";
-import { alertFor, askConfirm, askText, closeQuestion, setOffline, setPopup } from "./popup.js";
+import { alertError, alertFor, askConfirm, askText, closeQuestion, setOffline, setPopup } from "./popup.js";
 import { enableJoystick, showJoystick } from "./joystick.js";
 import { clearStatistics, showStatistics } from "./statistics.js";
 import { closeChecklist, drawChecklist, openChecklist } from "./checklist.js";
@@ -246,7 +246,7 @@ function setVoltage(data) {
     const [label, color, width] = {
         ok: [data.value + " V", "#58b166", "70px"],
         bumper: ["Bumper", "#FF3232", "95px"],
-        resetting: ["Reseting", "#FF9532", "95px"],
+        resetting: [text("Resetting"), "#FF9532", "95px"],
     }[data.status] || ["…", "#58b166", "70px"];
     for (const indicator of document.querySelectorAll(".voltage")) {
         indicator.textContent = label;
@@ -273,7 +273,7 @@ async function send(command) {
         return await command();
     } catch (error) {
         if (!error.status) setOffline(!robot.connected);
-        else if (error.code !== "zone_refused") alertFor(error.message, 3000);
+        else if (error.code !== "zone_refused") alertError(error, 3000);
         robot.state().then(setState).catch(() => {});
         return null;
     }

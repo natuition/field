@@ -269,6 +269,54 @@
 		"nl": "Bezig met opnieuw starten…",
 		"de": "Neustart läuft…"
 	},
+	"Work_time": {
+		"fr": "Durée :",
+		"en": "Time:",
+		"nl": "Tijd:",
+		"de": "Dauer:"
+	},
+	"Resetting": {
+		"fr": "Relance",
+		"en": "Resetting",
+		"nl": "Herstart",
+		"de": "Neustart"
+	},
+	"Refused": {
+		"fr": "Le robot a refusé cette demande.",
+		"en": "The robot refused this request.",
+		"nl": "De robot heeft dit verzoek geweigerd.",
+		"de": "Der Roboter hat diese Anfrage abgelehnt."
+	},
+	"Refused_busy": {
+		"fr": "Le robot est occupé, réessayez dans un instant.",
+		"en": "The robot is busy, try again in a moment.",
+		"nl": "De robot is bezig, probeer het zo opnieuw.",
+		"de": "Der Roboter ist beschäftigt, versuchen Sie es gleich noch einmal."
+	},
+	"Refused_wrong_state": {
+		"fr": "Ce n'est pas possible pour le moment.",
+		"en": "This is not possible right now.",
+		"nl": "Dit is nu niet mogelijk.",
+		"de": "Das ist im Moment nicht möglich."
+	},
+	"Refused_no_field": {
+		"fr": "Choisissez d'abord une zone.",
+		"en": "Choose a zone first.",
+		"nl": "Kies eerst een zone.",
+		"de": "Wählen Sie zuerst eine Zone."
+	},
+	"Refused_unknown_field": {
+		"fr": "Cette zone n'existe plus.",
+		"en": "This zone no longer exists.",
+		"nl": "Deze zone bestaat niet meer.",
+		"de": "Diese Zone existiert nicht mehr."
+	},
+	"Refused_bad_name": {
+		"fr": "Ce nom de zone est trop long.",
+		"en": "This zone name is too long.",
+		"nl": "Deze zonenaam is te lang.",
+		"de": "Dieser Zonenname ist zu lang."
+	},
 	"Error_500": {
 		"fr": "Nous sommes désolés, une erreur s'est produite. Veuillez redémarrer VIOLETTE.",
 		"en": "We are sorry, an error has occurred. Please reboot VIOLETTE.",

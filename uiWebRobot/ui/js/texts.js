@@ -12,6 +12,8 @@ export function text(key) {
     return decoder.value;
 }
 
+export function hasText(key) { return key in texts; }
+
 export async function loadTexts(wanted) {
     if (wanted === language) return false;
     texts = (await robot.texts(wanted)).texts;

@@ -1,5 +1,5 @@
 import { robot } from "./robot-client.js";
-import { alertFor } from "./popup.js";
+import { alertError } from "./popup.js";
 import { text } from "./texts.js";
 
 const BOXES = ["opencover", "XY", "Z", "camera", "closecover", "wheelsStraight"];
@@ -82,6 +82,6 @@ element("checkbutton").addEventListener("click", async () => {
     } catch (error) {
         sent = false;
         draw();
-        alertFor(error.message);
+        alertError(error);
     }
 });

@@ -1,6 +1,6 @@
 import { robot } from "./robot-client.js";
 import { loadTexts, text, translate } from "./texts.js";
-import { alertFor, askConfirm, setOffline } from "./popup.js";
+import { alertError, askConfirm, setOffline } from "./popup.js";
 
 const CHECK = '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>';
 const DOT = '<circle cx="8.5" cy="8" r="4" fill="#47a857" />';
@@ -105,7 +105,7 @@ function back() { location.href = robot.page("index.html"); }
 
 async function restart() {
     if (!await askConfirm(text("Restart application") + " ?", text("Validate"), { icon: "fa-redo" })) return;
-    robot.restartApp().then(() => setTimeout(back, 3000), (error) => alertFor(error.message));
+    robot.restartApp().then(() => setTimeout(back, 3000), (error) => alertError(error));
 }
 
 async function save() {
@@ -127,7 +127,7 @@ async function save() {
             node.disabled = false;
             node.classList.remove("disabled");
         }
-        alertFor(error.message);
+        alertError(error);
     }
 }
 

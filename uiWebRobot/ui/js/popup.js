@@ -1,6 +1,6 @@
 /* Messages and questions, in the style of the page. Never alert, confirm or prompt:
    the browser may block them, and they freeze the page. */
-import { text } from "./texts.js";
+import { hasText, text } from "./texts.js";
 
 // Messages: a card at the top. They never cover nor block the stop button.
 
@@ -43,6 +43,13 @@ export function alertFor(message, milliseconds = 5000) {
     clearTimeout(alertTimer);
     setPopup("alert", message);
     alertTimer = setTimeout(() => setPopup("alert", null), milliseconds);
+}
+
+/* The robot explains its refusals in English, for the logs: the user gets a text by code. */
+export function alertError(error, milliseconds) {
+    const key = "Refused_" + error.code;
+    if (!error.status) alertFor(text("Offline"), milliseconds);
+    else alertFor(text(hasText(key) ? key : "Refused"), milliseconds);
 }
 
 export function setOffline(offline) {
