@@ -300,5 +300,26 @@ class OtherAddressTest(PhoneTest):
             robot.wait()
 
 
+class ComputerTest(PhoneTest):
+    """On a computer, the page keeps the size of a phone whatever the window."""
+
+    def test_phone_frame(self):
+        context = self.browser.new_context(viewport={"width": 1280, "height": 640}, locale="fr-FR")
+        try:
+            page = context.new_page()
+            page.goto(self.base + "/ui/")
+            expect(page).to_have_url(self.base + "/ui/phone.html")
+            expect(page.frame_locator("#page").locator("#view_check")).to_be_visible()
+            inside = next(f for f in page.frames if f.url.endswith("/ui/index.html"))
+            self.assertEqual(inside.evaluate("[innerWidth, innerHeight]"), [412, 839])
+            phone = page.locator("#phone").bounding_box()
+            self.assertGreaterEqual(phone["y"], 0)
+            self.assertLessEqual(phone["y"] + phone["height"], 640)
+            page.wait_for_timeout(400)
+            page.screenshot(path=os.path.join(SCREENSHOTS, "17-ordinateur.png"))
+        finally:
+            context.close()
+
+
 if __name__ == "__main__":
     unittest.main()

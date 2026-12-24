@@ -156,7 +156,7 @@ function draw() {
 
 async function setState(next) {
     if (next.state in LEGACY) {
-        location.href = robot.legacyPage(LEGACY[next.state]);
+        window.top.location.href = robot.legacyPage(LEGACY[next.state]);
         return;
     }
     const previous = state;

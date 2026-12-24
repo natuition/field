@@ -147,7 +147,7 @@ function build(groups) {
             }
         }
         if (group.id === "other") {
-            const open = (name) => () => { location.href = robot.legacyPage(name); };
+            const open = (name) => () => { window.top.location.href = robot.legacyPage(name); };
             section.append(
                 row(button("calibrate", "Calibrate", WHITE, open("calibrate")),
                     button("actuator_screening", "Actuator screening", WHITE, open("actuator_screening"))),
