@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur</title>
+<style>
+body { font-family: sans-serif; margin: 0 auto; max-width: 480px; padding: 16px; color: #333; }
+h1 { font-size: 20px; color: #47a857; }
+pre { background: #f3f4f7; padding: 10px; border-radius: 8px; white-space: pre-wrap; }
+button { width: 100%; padding: 13px; margin: 4px 0; font-size: 16px; border: 1px solid #47a857; border-radius: 24px; background: #fff; color: #333; }
+button.on { background: #de3b3b; color: #fff; border-color: #a73939; }
+a { color: #47a857; }
+</style>
+</head>
+<body>
+<h1>Simulateur : pannes</h1>
+<p><a href="/ui/">Ouvrir l'interface du robot</a></p>
+<pre id="state">…</pre>
+<div id="faults"></div>
+<button id="reset">Tout remettre à zéro</button>
+<script>
+const NAMES = {
+    bumper: "Bumper appuyé", gps_lost: "GPS perdu", low_battery: "Batterie faible (21 V)",
+    blockage: "Robot bloqué, se dégage", blockage_for_good: "Robot bloqué pour de bon",
+    network_cut: "Coupure réseau de 10 s", main_crash: "Plantage du programme de travail",
+    error: "Erreur de l'application",
+};
+const buttons = {};
+async function send(url, body) {
+    const response = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    show(await response.json());
+}
+function show(data) {
+    document.getElementById("state").textContent =
+        `État : ${data.state}\nPosition : ${data.position.map((v) => v.toFixed(6)).join(", ")}\n` +
+        `Vitesse : ${data.speed} m/s   Direction : ${data.steering}\nTension : ${data.voltage} V`;
+    for (const name in NAMES) buttons[name].classList.toggle("on", data.faults[name]);
+}
+for (const name in NAMES) {
+    const button = document.createElement("button");
+    button.textContent = NAMES[name];
+    button.onclick = () => send("/sim/faults", { name, active: !button.classList.contains("on") });
+    document.getElementById("faults").append(button);
+    buttons[name] = button;
+}
+document.getElementById("reset").onclick = () => send("/sim/reset", {});
+async function refresh() {
+    try { show(await (await fetch("/sim/state")).json()); } catch (error) { /* next time */ }
+}
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>
