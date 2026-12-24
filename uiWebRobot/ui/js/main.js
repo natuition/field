@@ -5,6 +5,7 @@ import { enableJoystick, showJoystick } from "./joystick.js";
 import { clearStatistics, showStatistics } from "./statistics.js";
 import { closeChecklist, drawChecklist, openChecklist } from "./checklist.js";
 import { map } from "./map.js";
+import { setFullScreenButton } from "./screen.js";
 
 // A robot without a position sends nothing. While it waits, positions come every second or so;
 // in the other states it may be silent for longer without any problem.
@@ -341,6 +342,8 @@ for (const label of document.querySelectorAll("[data-restart]")) {
         }
     });
 }
+
+setFullScreenButton(element("full_screen"));
 
 let resizing = false;
 let resizeAgain = false;

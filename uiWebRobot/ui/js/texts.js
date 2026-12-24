@@ -27,4 +27,7 @@ export function translate(root) {
     for (const element of root.querySelectorAll("[data-text]")) {
         element.textContent = text(element.dataset.text);
     }
+    for (const element of root.querySelectorAll("[data-label]")) {
+        element.setAttribute("aria-label", text(element.dataset.label));
+    }
 }

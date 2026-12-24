@@ -1,4 +1,5 @@
 import { robot } from "./robot-client.js";
+import { spareHeight } from "./screen.js";
 
 const PERIOD = 200;
 const FINAL_ZEROS = 3; // the robot must not miss the end of a move
@@ -15,7 +16,7 @@ function availableSize() {
     const control = document.getElementById("length_control");
     const hidden = control.classList.contains("display-none");
     control.classList.remove("display-none");
-    const size = document.getElementById("joystick").clientHeight;
+    const size = document.getElementById("joystick").clientHeight - spareHeight();
     control.classList.toggle("display-none", hidden);
     return size;
 }
@@ -24,7 +25,7 @@ function availableSize() {
 export function showJoystick() {
     if (stick) return;
     const size = availableSize();
-    if (size === 0) return;
+    if (size <= 0) return;
     stick = new JoyStick("joystick", {
         title: "canvas_joystick", autoReturnToCenter: true, width: size, height: size });
     // joy.js does not know touchcancel: the stick would stay pushed

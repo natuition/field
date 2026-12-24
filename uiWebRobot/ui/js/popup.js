@@ -66,7 +66,7 @@ export function closeQuestion() {
     if (question) question.close("");
 }
 
-function ask({ message, icon, level, accept, input }) {
+function ask({ message, icon, level, accept, input, cancel = true }) {
     closeQuestion();
     const dialog = document.createElement("dialog");
     dialog.className = `popup popup--${level}`;
@@ -88,6 +88,7 @@ function ask({ message, icon, level, accept, input }) {
     find("accept").textContent = accept;
     if (input) find("input").placeholder = input.placeholder;
     else find("input").remove();
+    find("cancel").hidden = !cancel;
     find("cancel").addEventListener("click", () => dialog.close(""));
     dialog.addEventListener("click", (event) => {
         if (event.target === dialog) dialog.close(""); // outside the card
@@ -104,13 +105,13 @@ function ask({ message, icon, level, accept, input }) {
         question = dialog;
         document.body.append(dialog);
         dialog.showModal();
-        find(input ? "input" : "cancel").focus();
+        find(input ? "input" : cancel ? "cancel" : "accept").focus();
     });
 }
 
 /* true, or null when refused */
-export function askConfirm(message, accept, { icon = "fa-question", level = "success" } = {}) {
-    return ask({ message, accept, icon, level });
+export function askConfirm(message, accept, { icon = "fa-question", level = "success", cancel } = {}) {
+    return ask({ message, accept, icon, level, cancel });
 }
 
 /* The text, empty if nothing was typed, or null when refused */

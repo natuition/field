@@ -1,5 +1,41 @@
 /* What style.css, copied from the legacy page, does not cover. */
 
+/* Set by js/screen.js: follows the bars of the browser */
+html,
+body,
+.main {
+    height: var(--screen-height, 100%);
+}
+
+.begin__button {
+    padding-bottom: max(11px, env(safe-area-inset-bottom));
+}
+
+/* The whole page: next to the logo, not on the map */
+.header_logo_container { display: flex; }
+
+.full-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 6px 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background-color: #58b166;
+    color: #fff;
+}
+
+#gps_quality_indicator_text { white-space: nowrap; }
+
+@media (max-width: 380px) {
+    .gps_icon { display: none; }
+}
+
+.full-screen:not(.active) .full-screen__leave,
+.full-screen.active .full-screen__enter { display: none; }
+
 /* The map was an iframe */
 #map__header {
     position: relative;
@@ -11,6 +47,14 @@
     display: block;
     width: 100%;
     height: 100%;
+}
+
+/* Whatever the size of the stick, the stop button stays on screen and on top */
+#joystick { min-height: 0; }
+
+.begin__button {
+    position: relative;
+    z-index: 1;
 }
 
 /* The joystick must not scroll the page */

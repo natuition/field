@@ -803,6 +803,18 @@
 		"nl": "GPS",
 		"de": "GPS"
 	},
+	"Full_screen": {
+		"fr": "Plein écran",
+		"en": "Full screen",
+		"nl": "Volledig scherm",
+		"de": "Vollbild"
+	},
+	"Full_screen_iphone": {
+		"fr": "Sur iPhone, le plein écran passe par une icône : touchez Partager, puis « Sur l'écran d'accueil ». Ouvrez ensuite VIOLETTE avec cette icône.",
+		"en": "On iPhone, full screen needs an icon: tap Share, then “Add to Home Screen”. Then open VIOLETTE with that icon.",
+		"nl": "Op de iPhone werkt volledig scherm via een pictogram: tik op Deel en daarna op ‘Zet op beginscherm’. Open VIOLETTE daarna met dat pictogram.",
+		"de": "Auf dem iPhone geht Vollbild über ein Symbol: Tippen Sie auf Teilen, dann auf „Zum Home-Bildschirm“. Öffnen Sie VIOLETTE danach mit diesem Symbol."
+	},
 	"alert_on_no_gps": {
 		"fr": "Vous ne pouvez pas utiliser cette fonction tant que le GPS n'est pas disponible, veuillez attendre un instant.",
 		"en": "You can not use this function when the GPS is not available, please wait moment.",
