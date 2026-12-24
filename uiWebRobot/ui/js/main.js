@@ -29,9 +29,10 @@ let state = null;
 let view = null;
 let voltage = null;
 let gps = "no_gps";
+let restarting = false; // asked from the error page
 let gpsTimer = null;
-let fields = { current: null, fields: [] };
 let lastGps = { quality: 0, time: -Infinity };
+let fields = { current: null, fields: [] };
 let launching = false; // this page saw the work being launched and waits for main.py
 let length = null; // last length given by the robot
 
@@ -148,6 +149,16 @@ function drawMain() {
     if (!working) showJoystick();
 }
 
+function drawError() {
+    const reason = (state.error || {}).reason || "";
+    element("error_reason").textContent = reason;
+    element("error_details").classList.toggle("display-none", !reason);
+    const button = element("error_restart");
+    button.disabled = restarting;
+    button.classList.toggle("active", restarting);
+    button.querySelector("span").textContent = text(restarting ? "Restarting" : "Restart application");
+}
+
 function draw() {
     if (!state) return;
     for (const label of document.querySelectorAll("[data-serial]")) label.textContent = state.serial_number;
@@ -155,7 +166,7 @@ function draw() {
     setPopup("blocage", blocage ? text(blocage[0]) : null, blocage && blocage[1]);
     if (view === "check") drawChecklist(state, voltage);
     if (view === "main") drawMain();
-    if (view === "error") element("error_reason").textContent = (state.error || {}).reason || "";
+    if (view === "error") drawError();
 }
 
 // State
@@ -169,6 +180,7 @@ async function setState(next) {
     if (previous && previous.state !== "working" && next.state === "working") launching = !next.work_ready;
     if (next.state !== "working" || next.work_ready) launching = false;
     state = next;
+    if (next.state !== "error") restarting = false;
     if (next.telemetry.voltage) voltage = next.telemetry.voltage;
 
     const wanted = { check: "check", error: "error" }[next.state] || "main";
@@ -185,6 +197,7 @@ async function setState(next) {
 
     if (previous && previous.state !== next.state) {
         closeQuestion();
+        checkGps();
         if (next.state === "working") clearStatistics();
         if (["working", "wait_working"].includes(next.state)) loadTrack();
         if (next.state === "wait_working") loadFields();
@@ -197,7 +210,6 @@ async function setState(next) {
 }
 
 async function loadFields() {
-        checkGps();
     fields = await robot.fields();
     drawFields();
     map.setFields(fields);
@@ -215,6 +227,12 @@ function drawGps() {
 }
 
 function setGps(quality, age = 0) {
+    lastGps = { quality, time: performance.now() - age * 1000 };
+    checkGps();
+}
+
+/* Also called when the state changes, because the limit depends on it */
+function checkGps() {
     clearTimeout(gpsTimer);
     const limit = GPS_SILENCE[state && state.state] || GPS_SILENCE_OTHER;
     const left = lastGps.time + limit - performance.now();
@@ -228,12 +246,6 @@ function setVoltage(data) {
     const [label, color, width] = {
         ok: [data.value + " V", "#58b166", "70px"],
         bumper: ["Bumper", "#FF3232", "95px"],
-    lastGps = { quality, time: performance.now() - age * 1000 };
-    checkGps();
-}
-
-/* Also called when the state changes, because the limit depends on it */
-function checkGps() {
         resetting: ["Reseting", "#FF9532", "95px"],
     }[data.status] || ["…", "#58b166", "70px"];
     for (const indicator of document.querySelectorAll(".voltage")) {
@@ -312,6 +324,15 @@ element("field_selector").addEventListener("change", () =>
     send(() => robot.selectField(element("field_selector").value)));
 element("open_settings").addEventListener("click", () => {
     if (state && state.settings_available) location.href = robot.page("settings.html");
+});
+element("error_restart").addEventListener("click", () => {
+    restarting = true;
+    draw();
+    robot.restartApp().catch(() => {}); // the program may stop before it answers
+    setTimeout(() => { // still there: let the user try again
+        restarting = false;
+        draw();
+    }, RESTART_LIMIT);
 });
 for (const label of document.querySelectorAll("[data-restart]")) {
     label.addEventListener("click", async () => {

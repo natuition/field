@@ -169,3 +169,118 @@ html::-webkit-scrollbar,
 @media (prefers-reduced-motion: reduce) {
     #notice, .popup, .notice--offline .popup__icon { animation: none; }
 }
+
+/* Error page */
+#view_error .header { padding-bottom: 14px; }
+
+.error {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 28px;
+    text-align: center;
+    color: #778493;
+}
+
+.error__robot {
+    width: 220px;
+    max-width: 70%;
+    margin-bottom: 18px;
+}
+
+.error h1 {
+    margin: 0 0 10px;
+    color: #3c4654;
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.error p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.error__restart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    margin: 26px 0 16px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 27px;
+    background-color: rgb(71, 168, 87);
+    box-shadow: 0 4px 14px rgba(71, 168, 87, .5);
+    color: #fff;
+    font: 600 17px "Merriweather Sans", sans-serif;
+}
+
+.error__restart span { margin-left: 12px; }
+.error__restart.active { opacity: .7; }
+.error__restart.active svg { animation: error-turn 1s linear infinite; }
+
+.error .error__hint { font-size: 14px; }
+
+.error .error__safety {
+    display: flex;
+    align-items: center;
+    margin-top: 22px;
+    padding: 12px 16px;
+    border-radius: 19px;
+    background-color: rgba(255, 149, 50, .13);
+    color: #9a5a14;
+    font-size: 14px;
+    text-align: left;
+}
+
+.error__safety svg {
+    flex: none;
+    margin-right: 12px;
+    color: #ff9532;
+    font-size: 18px;
+}
+
+#error_details {
+    width: 100%;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+#error_details summary { padding: 8px; }
+
+#error_details p {
+    padding: 12px 16px;
+    border-radius: 14px;
+    background-color: #f3f4f7;
+    font: 13px/1.5 monospace;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.error__leaf {
+    transform-origin: 110px 62px;
+    animation: error-sway 3.5s ease-in-out infinite;
+}
+
+.error__eyes {
+    transform-origin: 110px 102px;
+    animation: error-blink 4.5s infinite;
+}
+
+.error__tear { animation: error-tear 3.5s ease-in infinite; }
+
+@keyframes error-turn { to { transform: rotate(360deg); } }
+@keyframes error-sway { 50% { transform: rotate(7deg); } }
+@keyframes error-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes error-tear {
+    0% { opacity: 0; transform: translateY(-4px); }
+    25%, 60% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .error__leaf, .error__eyes, .error__tear { animation: none; }
+}

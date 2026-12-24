@@ -237,10 +237,45 @@
                     </div>
                 </div>
             </div>
-            <div class="header__title" data-text="Error_500"></div>
         </header>
-        <section class="checklist">
-            <p id="error_reason" class="checkbox__item--title" style="color:rgb(156, 156, 156); font-style: italic;"></p>
+        <section class="error">
+            <svg class="error__robot" viewBox="0 0 220 200" aria-hidden="true">
+                <ellipse cx="110" cy="186" rx="84" ry="8" fill="#e6e9ed" />
+                <g class="error__leaf">
+                    <path d="M110 62 C110 36 118 26 134 26" fill="none" stroke="#3a8f49" stroke-width="5" stroke-linecap="round" />
+                    <path d="M132 24 C156 16 172 34 168 62 C148 60 132 46 132 24 Z" fill="#47a857" />
+                    <path d="M136 29 C148 36 157 46 164 57" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round" />
+                </g>
+                <rect x="42" y="60" width="136" height="98" rx="30" fill="#47a857" />
+                <rect x="56" y="76" width="108" height="62" rx="22" fill="#fff" />
+                <g class="error__eyes" fill="#3c4654">
+                    <circle cx="88" cy="102" r="7" />
+                    <circle cx="132" cy="102" r="7" />
+                </g>
+                <path d="M77 90 L95 84 M143 90 L125 84" stroke="#3c4654" stroke-width="4" stroke-linecap="round" />
+                <path d="M97 125 Q110 114 123 125" fill="none" stroke="#3c4654" stroke-width="4" stroke-linecap="round" />
+                <path class="error__tear" d="M139 111 C144 118 145 121 145 123 A6 6 0 0 1 133 123 C133 121 134 118 139 111 Z" fill="#8fd0f5" />
+                <g fill="#3c4654">
+                    <circle cx="66" cy="164" r="21" />
+                    <circle cx="154" cy="164" r="21" />
+                </g>
+                <g fill="#cfd4da">
+                    <circle cx="66" cy="164" r="8" />
+                    <circle cx="154" cy="164" r="8" />
+                </g>
+            </svg>
+            <h1 data-text="Error_title"></h1>
+            <p data-text="Error_text"></p>
+            <button id="error_restart" class="error__restart unselectable">
+                <i class="fas fa-redo"></i>
+                <span></span>
+            </button>
+            <p class="error__hint" data-text="Error_persist"></p>
+            <p class="error__safety"><i class="fas fa-exclamation-triangle"></i><span data-text="Error_safety"></span></p>
+            <details id="error_details">
+                <summary data-text="Error_details"></summary>
+                <p id="error_reason"></p>
+            </details>
         </section>
     </div>
 

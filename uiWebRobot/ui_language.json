@@ -233,6 +233,42 @@
 		"nl": "Weet u zeker dat u het geselecteerde gebied wilt verwijderen ?",
 		"de": "Möchten Sie den ausgewählte Zone wirklich löschen?"
 	},
+	"Error_title": {
+		"fr": "Oups, désolé !",
+		"en": "Oops, sorry!",
+		"nl": "Oeps, sorry!",
+		"de": "Hoppla, Entschuldigung!"
+	},
+	"Error_text": {
+		"fr": "VIOLETTE a rencontré un problème. Redémarrez l'application pour repartir.",
+		"en": "VIOLETTE ran into a problem. Restart the application to get going again.",
+		"nl": "VIOLETTE heeft een probleem ondervonden. Start de app opnieuw om verder te gaan.",
+		"de": "VIOLETTE ist auf ein Problem gestoßen. Starten Sie die Applikation neu, um weiterzumachen."
+	},
+	"Error_persist": {
+		"fr": "Si le problème revient, éteignez puis rallumez VIOLETTE.",
+		"en": "If the problem comes back, turn VIOLETTE off and on again.",
+		"nl": "Als het probleem terugkomt, zet VIOLETTE dan uit en weer aan.",
+		"de": "Wenn das Problem wieder auftritt, schalten Sie VIOLETTE aus und wieder ein."
+	},
+	"Error_safety": {
+		"fr": "Si le robot bouge encore, appuyez sur l'arrêt d'urgence.",
+		"en": "If the robot is still moving, press the emergency stop.",
+		"nl": "Als de robot nog beweegt, druk dan op de noodstop.",
+		"de": "Wenn sich der Roboter noch bewegt, drücken Sie den Not-Aus."
+	},
+	"Error_details": {
+		"fr": "Détail technique",
+		"en": "Technical details",
+		"nl": "Technische details",
+		"de": "Technische Details"
+	},
+	"Restarting": {
+		"fr": "Redémarrage en cours…",
+		"en": "Restarting…",
+		"nl": "Bezig met opnieuw starten…",
+		"de": "Neustart läuft…"
+	},
 	"Error_500": {
 		"fr": "Nous sommes désolés, une erreur s'est produite. Veuillez redémarrer VIOLETTE.",
 		"en": "We are sorry, an error has occurred. Please reboot VIOLETTE.",

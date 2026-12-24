@@ -256,8 +256,15 @@ class ScreensTest(PhoneTest):
         self.open_main()
         self.fault("error")
         expect(self.page.locator("#view_error")).to_be_visible()
-        expect(self.page.locator("#error_reason")).to_have_text("Erreur simulée")
+        expect(self.page.locator("#error_reason")).to_be_hidden()
         self.shot("12-erreur")
+        self.page.locator("#error_details summary").click()
+        expect(self.page.locator("#error_reason")).to_have_text("Erreur simulée")
+        self.shot("21-erreur-detail")
+        self.page.locator("#error_restart").click()
+        expect(self.page.locator("#error_restart")).to_be_disabled()
+        self.shot("22-erreur-redemarrage")
+        expect(self.page.locator("#view_check")).to_be_visible()
 
     def test_network_cut(self):
         self.open_main()
