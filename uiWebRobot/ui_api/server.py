@@ -100,11 +100,21 @@ class UiApi:
         for method, path, view in routes:
             self.__app.add_url_rule("/api/" + API_VERSION + path, "ui_api_" + view.__name__,
                                     self.__guard(view), methods=[method])
-        self.__app.add_url_rule("/ui", "ui_api_page_redirect", lambda: redirect("/ui/"))
-        self.__app.add_url_rule("/ui/", "ui_api_page", lambda: self.get_page("index.html"))
-        self.__app.add_url_rule("/ui/<path:name>", "ui_api_page_file", self.get_page)
+        self.__add_page()
         if self.__allowed_origins:
             self.__app.after_request(self.__add_cors)
+
+    def __add_page(self):
+        self.__app.add_url_rule("/", "ui_page", lambda: self.get_page("index.html"))
+        # One route per file: the page shares the root with the routes of application.py.
+        for folder, _, names in os.walk(UI_DIR):
+            for name in names:
+                path = os.path.relpath(os.path.join(folder, name), UI_DIR).replace(os.sep, "/")
+                self.__app.add_url_rule("/" + path, "ui_page_" + path.replace(".", "_"),
+                                        functools.partial(self.get_page, path))
+        # Former addresses
+        self.__app.add_url_rule("/ui/", "ui_page_former", lambda: redirect("/"))
+        self.__app.add_url_rule("/setting", "ui_page_setting", lambda: redirect("/settings.html"))
 
     def __add_cors(self, response):
         origin = request.headers.get("Origin")
@@ -315,5 +325,5 @@ class UiApi:
 
 
 def register_ui_api(app, socketio, backend, allowed_origins=()):
-    """Adds the API and the /ui/ page to an existing Flask application."""
+    """Adds the API and the page to an existing Flask application."""
     return UiApi(app, socketio, backend, allowed_origins)

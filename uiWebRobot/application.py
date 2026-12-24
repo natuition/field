@@ -18,11 +18,9 @@ import logging
 import json
 import os
 import traceback
-from urllib.parse import unquote
 import posix_ipc
 from threading import Thread
 from datetime import datetime
-from setting_page import SettingPageManager
 from notification import RobotStateClient
 from shared_class.robot_synthesis import RobotSynthesis
 import utility
@@ -52,7 +50,7 @@ class UIWebRobot:
         self.__init_ui_api()
 
     def __init_ui_api(self):
-        # Contract in docs/ui-api.md. Without this call, only the legacy page is served.
+        # Contract in docs/ui-api.md. Serves the page on / too.
         def get_config(): return self.__config
         settings = RobotSettings(get_config, self.__ui_languages, self.__reload_config)
         register_ui_api(self.__app, self.__socketio, RobotBackend(
@@ -79,9 +77,7 @@ class UIWebRobot:
             'data', self.on_socket_data, namespace='/server')
 
     def __init_flask_route(self):
-        self.__app.add_url_rule("/", view_func=self.index)
         self.__app.add_url_rule("/received_on_socket_data/<event_name>", view_func=self.received_on_socket_data)
-        self.__app.add_url_rule("/setting", view_func=self.setting)
         self.__app.add_url_rule("/map", view_func=self.maps)
         self.__app.add_url_rule("/offline.html", view_func=self.offline)
         self.__app.add_url_rule("/styles.css", view_func=self.style)
@@ -139,14 +135,6 @@ class UIWebRobot:
             print(f"[{self.__class__.__name__}] -> Erreur : Le fichier {file_path} est vide.")
             return None
         return positions_list
-
-    @staticmethod
-    def load_ai_list(dir_path):
-        ia_list = []
-        for file in os.listdir(dir_path):
-            if file.endswith(".conf"):
-                ia_list.append(file.split(".conf")[0])
-        return ia_list
 
     @staticmethod
     def formattingFieldPointsForSend(corners):
@@ -242,37 +230,6 @@ class UIWebRobot:
 
     # ROUTE FLASK
 
-    def index(self):
-        sn = self.__config.ROBOT_SN
-        # sn = "SNXXX"
-        statusOfUIObject = self.get_state_machine().getStatusOfControls()
-
-        IA_list = UIWebRobot.load_ai_list("../yolo")
-        Field_list = load_field_list("../fields")
-
-        if not Field_list:
-            Field_list = None
-            current_field = None
-        else:
-            Field_list.sort(key=str.casefold)
-            link_path = os.path.realpath("../field.txt")
-            current_field = (link_path.split("/")[-1]).split(".")[0]
-            current_field = unquote(current_field, encoding='utf-8')
-
-        if isinstance(self.get_state_machine().currentState, CalibrateState):
-            return redirect('/calibrate')
-
-        if isinstance(self.get_state_machine().currentState, ActuatorScreeningState):
-            return redirect('/actuator_screening')
-
-        if isinstance(self.get_state_machine().currentState, ErrorState):
-            if self.get_state_machine().currentState.getReason():
-                return render_template("Error.html", sn=sn, error_message=self.__ui_languages["Error_500"][self.__get_ui_language()], reason=self.get_state_machine().currentState.getReason()), 500
-            else:
-                return render_template("Error.html", sn=sn, error_message=self.__ui_languages["Error_500"][self.__get_ui_language()]), 500
-
-        return render_template('UIRobot.html', demo_mode=self.__config.ALLOW_DEMO_PAUSES, sn=sn, statusOfUIObject=statusOfUIObject, ui_languages=self.__ui_languages, ui_language=self.__get_ui_language(), Field_list=Field_list, current_field=current_field, IA_list=IA_list, now=datetime.now().strftime("%H_%M_%S_%f"), slider_min=self.__config.SLIDER_CREATE_FIELD_MIN, slider_max=self.__config.SLIDER_CREATE_FIELD_MAX, slider_step=self.__config.SLIDER_CREATE_FIELD_STEP)
-
     def received_on_socket_data(self, event_name):
         self.on_socket_data({"type": event_name})
         response = self.__app.response_class(
@@ -281,26 +238,6 @@ class UIWebRobot:
                 mimetype='application/json'
         )
         return response
-
-    def setting(self):
-        sn = self.__config.ROBOT_SN
-
-        if not isinstance(self.get_state_machine().currentState, WaitWorkingState):
-            return redirect('/')
-
-        if not self.get_state_machine().currentState.can_go_setting:
-            return redirect('/')
-
-        setting_page_manager = SettingPageManager(
-            self.__socketio, self.__ui_languages, self.__config, self.__reload_config)
-        try:
-            return render_template('UISetting.html', sn=sn, ui_languages=self.__ui_languages, ui_language=self.__get_ui_language(), now=datetime.now().strftime("%H_%M_%S_%f"), setting_page_generate=setting_page_manager.generate_html())
-        except KeyboardInterrupt:
-            raise KeyboardInterrupt
-        except Exception as e:
-            print(f"[{self.__class__.__name__}] -> Error : {e}")
-            traceback.print_exc()
-            return redirect('/')
 
     def maps(self):
         if not isinstance(self.get_state_machine().currentState, (WorkingState, WaitWorkingState, CreateFieldState, ResumeState, StartingState, PhysicalBlocageState)):
@@ -329,6 +266,8 @@ class UIWebRobot:
         
         if isinstance(self.get_state_machine().currentState, (WaitWorkingState)):
             self.get_state_machine().on_event(Events.CALIBRATION)
+            if isinstance(self.get_state_machine().currentState, ErrorState):
+                return redirect('/')  # shows the real reason
 
         currentState: CalibrateState = self.get_state_machine().currentState
 
@@ -347,6 +286,8 @@ class UIWebRobot:
         
         if isinstance(self.get_state_machine().currentState, (WaitWorkingState)):
             self.get_state_machine().on_event(Events.ACTUATOR_SCREENING)
+            if isinstance(self.get_state_machine().currentState, ErrorState):
+                return redirect('/')  # shows the real reason
 
         currentState: ActuatorScreeningState = self.get_state_machine().currentState
 

@@ -34,11 +34,13 @@ class ReadingTest(SimulatorCase):
         self.assertEqual(points[0], points[-1])
 
     def test_page(self):
-        status, page = call(self.base, "GET", "/ui/")
+        status, page = call(self.base, "GET", "/")
         self.assertEqual(status, 200)
         self.assertNotIn("{{", page)
-        self.assertEqual(call(self.base, "GET", "/ui/js/main.js")[0], 200)
-        self.assertEqual(call(self.base, "GET", "/ui/../ui_language.json")[0], 404)
+        self.assertEqual(call(self.base, "GET", "/js/main.js")[0], 200)
+        self.assertEqual(call(self.base, "GET", "/../ui_language.json")[0], 404)
+        for former in ("/ui/", "/setting"):
+            self.assertEqual(call(self.base, "GET", former)[0], 200, former)
 
 
 class RefusalTest(SimulatorCase):

@@ -7,7 +7,7 @@ Téléphone : uiWebRobot/ui/  ── HTTP + Socket.IO ──  uiWebRobot/ui_api/
                                                               └──────────  uiWebRobot/simulator/ (sans robot)
 ```
 
-L'ancienne page reste sur `/`, inchangée. La nouvelle est sur `/ui/`.
+La page est sur `/`. L'ancienne page principale et ses réglages ne sont plus servis (`/ui/` et `/setting` renvoient vers la nouvelle).
 
 ## Règles
 
@@ -76,13 +76,16 @@ Client Socket.IO version 2 (Flask-SocketIO 4 sur le robot).
 ## Page
 
 - Fichiers statiques. `ui/js/robot-client.js` est le seul module qui parle au robot.
-- Adresse du robot : celle de la page, ou `/ui/?robot=http://ADRESSE`.
+- Adresse du robot : celle de la page, ou `/?robot=http://ADRESSE`.
 - Autre adresse que celle de la page : le robot la refuse par défaut. Il faut donner `allowed_origins` à `register_ui_api`
   et `cors_allowed_origins` à `SocketIO`. Une page HTTPS ne peut pas joindre un robot en HTTP (règle du navigateur).
 - Sans Internet, les zones restent utilisables sur un plan dessiné à la place de Mapbox.
 - Le jeton public Mapbox de l'ancienne page est recopié dans `ui/js/map.js` : il est visible par tous.
-- Restent sur l'ancienne page : calibration, contrôle des actionneurs, analyse VESC, audit et pénétrométrie, redémarrage de la machine.
-- Sur ordinateur, `/ui/` ouvre `phone.html` : la page dans un téléphone de 412 × 839 points, réduit en entier si la fenêtre est petite.
+- Anciennes pages encore servies : `/calibrate`, `/actuator_screening`, `/analyse_data_vesc`, `/map`, `/reboot`.
+- Perdus avec l'ancienne page principale : les boutons d'audit et de pénétrométrie.
+- Hauteur : `js/screen.js` suit les barres du navigateur, que `100%` ne suit pas sur iPhone.
+- Plein écran de toute la page : bouton à côté du logo. Un iPhone ne le permet pas à une page : le bouton explique l'ajout à l'écran d'accueil.
+- Sur ordinateur, `/` ouvre `phone.html` : la page dans un téléphone de 412 × 839 points, réduit en entier si la fenêtre est petite.
 - Différences voulues : pas de flèches du clavier, message de déconnexion au lieu d'un rechargement, longueur visible seulement une fois les deux points mesurés, stop visible même sans zone.
 
 ## Robot simulé
@@ -92,7 +95,7 @@ cd uiWebRobot
 python -m simulator --port 8000      # paquets : deploy/ui-simulator/requirements.txt
 ```
 
-`/ui/` montre la page, `/sim/` le panneau de pannes : bumper, GPS perdu, batterie faible, blocage, plantage de `main.py`,
+`/` montre la page, `/sim/` le panneau de pannes : bumper, GPS perdu, batterie faible, blocage, plantage de `main.py`,
 erreur, coupure réseau. VM de dev : `deploy/ui-simulator/`.
 
 Ce que le simulateur ne prouve pas : freinage, liaison série, passage du matériel entre l'interface et `main.py`, vraie
@@ -113,13 +116,11 @@ Ne lance jamais les deux premiers contre un robot.
 
 1. Robot sur cales, arrêt d'urgence à portée.
 2. Installe l'essai dans une copie, sans toucher à `field` : `deploy/robot-trial/README.md`.
-3. `/` doit marcher comme avant. Puis `python3 tests/ui_api/check_robot.py http://ROBOT`.
-4. Sur `/ui/`, dans l'ordre : contrôle, tension, GPS, zones, réglages, joystick (lâcher, couper le Wi-Fi), stop pendant
+3. `python3 tests/ui_api/check_robot.py http://ROBOT`.
+4. Sur `/`, dans l'ordre : contrôle, tension, GPS, zones, réglages, joystick (lâcher, couper le Wi-Fi), stop pendant
    le travail, puis au sol : création de zone et stop, départ, reprise.
-5. Compare le délai du joystick avec `/`.
 
-Retour arrière immédiat : ouvrir `/`. Complet : `essai-ui.sh arreter`, ou redémarrer le robot.
-Pour couper seulement l'API : retirer l'appel `self.__init_ui_api()` dans `application.py`.
+Retour à l'ancienne interface : `essai-ui.sh arreter`, ou redémarrer le robot.
 
 ## Problèmes connus, non corrigés ici
 
@@ -129,5 +130,5 @@ Pour couper seulement l'API : retirer l'appel `self.__init_ui_api()` dans `appli
 - Si `main.py` meurt sans l'annoncer, le stop peut ne jamais finir.
 - Une erreur de l'interface peut laisser `main.py` en marche.
 - Aucune authentification, et plusieurs téléphones peuvent commander en même temps.
-- L'API met en file ses propres commandes, pas celles de l'ancienne page. N'utilise pas les deux pages en même temps.
-- L'ancienne page garde des actions par GET, dont `/calibrate`, qui bouge l'outil.
+- L'API met en file ses propres commandes, pas celles des anciennes pages encore servies.
+- Il reste des actions par GET, dont `/calibrate`, qui bouge l'outil.

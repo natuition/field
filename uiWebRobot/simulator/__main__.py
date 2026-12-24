@@ -21,7 +21,7 @@ def main():
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
     data = args.data or tempfile.mkdtemp(prefix="ui-simulator-")
     app, socketio = create_app(data, args.speed, args.allow_origin, args.language)
-    Logger.create("Simulator").info("http://%s:%s/ui/", args.host, args.port)
+    Logger.create("Simulator").info("http://%s:%s/", args.host, args.port)
     app.run(host=args.host, port=args.port, threaded=True, use_reloader=False)
 
 

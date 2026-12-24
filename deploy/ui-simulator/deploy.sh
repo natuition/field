@@ -28,4 +28,4 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
 done
 journalctl -u field-ui -n 30 --no-pager
 exit 1'
-echo "ok: http://$(ssh "$vm" hostname -I | cut -d' ' -f1):8000/ui/"
+echo "ok: http://$(ssh "$vm" hostname -I | cut -d' ' -f1):8000/"

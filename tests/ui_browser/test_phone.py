@@ -95,11 +95,14 @@ class PhoneTest(unittest.TestCase):
         self.page.screenshot(path=os.path.join(SCREENSHOTS, name + ".png"))
 
     def open_checklist(self):
-        self.page.goto(self.base + "/ui/")
+        self.page.goto(self.base + "/")
         expect(self.page.locator("#no_cam")).to_be_hidden()
 
     def open_main(self):
         self.open_checklist()
+        self.finish_checklist()
+
+    def finish_checklist(self):
         for box in BOXES:
             self.page.locator("#view_check .checkbox__item", has_text=box).click()
         self.page.locator("#checkbutton").click()
@@ -322,6 +325,65 @@ class WithoutInternetTest(PhoneTest):
         self.shot("16-sans-internet")
 
 
+class ScreenHeightTest(PhoneTest):
+    """The bars of a phone browser hide and come back: the buttons stay at the bottom."""
+
+    def check_bottom(self, height):
+        self.page.set_viewport_size({"width": 412, "height": height})
+        self.page.wait_for_timeout(300)
+        for button in ("#start", "#continue"):
+            box = self.page.locator(button).bounding_box()
+            gap = height - box["y"] - box["height"]
+            self.assertTrue(0 <= gap <= 20, "{} at {} px from the bottom of {}".format(button, gap, height))
+
+    def test_bars(self):
+        self.page.set_viewport_size({"width": 412, "height": 700})
+        self.open_checklist()
+        self.page.set_viewport_size({"width": 412, "height": 790})  # hidden while scrolling the checklist
+        self.finish_checklist()
+        for height in (790, 700, 790):
+            self.check_bottom(height)
+            self.shot("18-hauteur-{}".format(height))
+
+
+class FullScreenTest(PhoneTest):
+
+    def test_small_phone(self):
+        """The button takes no room from the other indicators, even without GPS."""
+        self.page.set_viewport_size({"width": 360, "height": 640})
+        self.open_main()
+        self.fault("gps_lost")
+        expect(self.page.locator("#gps_quality_indicator_text")).not_to_have_text("RTK")
+        header = self.page.locator("#view_main .header_top_info")
+        for width in (390, 360):
+            self.page.set_viewport_size({"width": width, "height": 640})
+            self.assertLessEqual(header.evaluate("e => e.scrollWidth - e.clientWidth"), 0, width)
+            self.assertLess(header.bounding_box()["height"], 45, width)  # one line
+        self.shot("21-petit-ecran")
+
+    def test_android(self):
+        self.open_main()
+        button = self.page.locator("#full_screen")
+        expect(button).to_have_attribute("aria-label", "Plein écran")
+        button.click()
+        self.page.wait_for_function("document.fullscreenElement !== null")
+        self.shot("19-plein-ecran")
+        button.click()
+        self.page.wait_for_function("document.fullscreenElement === null")
+
+    def test_iphone(self):
+        self.page.add_init_script("""
+            Object.defineProperty(Document.prototype, "fullscreenEnabled", { get: () => undefined });
+            Object.defineProperty(Navigator.prototype, "userAgent", { get: () => "iPhone" });""")
+        self.open_main()
+        self.page.locator("#full_screen").click()
+        expect(self.page.locator("#question_text")).to_contain_text("Sur l'écran d'accueil")
+        expect(self.page.locator("#question_cancel")).to_be_hidden()
+        self.shot("20-plein-ecran-iphone")
+        self.page.locator("#question_accept").click()
+        expect(self.page.locator("dialog")).to_have_count(0)
+
+
 class OtherAddressTest(PhoneTest):
     """The page served by one machine, the robot being another one."""
 
@@ -334,9 +396,9 @@ class OtherAddressTest(PhoneTest):
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             time.sleep(3)
-            self.page.goto("{}/ui/?robot=http://127.0.0.1:{}".format(self.base, port))
+            self.page.goto("{}/?robot=http://127.0.0.1:{}".format(self.base, port))
             expect(self.page.locator("#view_check .voltage")).to_contain_text(" V")
-            self.page.goto("{}/ui/?robot={}".format(self.base, origin))
+            self.page.goto("{}/?robot={}".format(self.base, origin))
             expect(self.page.locator("#notice_text")).to_be_visible()
         finally:
             robot.terminate()
@@ -350,10 +412,10 @@ class ComputerTest(PhoneTest):
         context = self.browser.new_context(viewport={"width": 1280, "height": 640}, locale="fr-FR")
         try:
             page = context.new_page()
-            page.goto(self.base + "/ui/")
-            expect(page).to_have_url(self.base + "/ui/phone.html")
+            page.goto(self.base + "/")
+            expect(page).to_have_url(self.base + "/phone.html")
             expect(page.frame_locator("#page").locator("#view_check")).to_be_visible()
-            inside = next(f for f in page.frames if f.url.endswith("/ui/index.html"))
+            inside = next(f for f in page.frames if f.url.endswith("/index.html"))
             self.assertEqual(inside.evaluate("[innerWidth, innerHeight]"), [412, 839])
             self.assertEqual(inside.evaluate("document.documentElement.clientWidth"), 412)
             self.assertEqual(inside.evaluate("document.querySelector('#view_check').clientWidth"), 412)

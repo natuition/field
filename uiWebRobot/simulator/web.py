@@ -263,7 +263,7 @@ def create_app(root, scale=1.0, allowed_origins=(), language="fr"):
     def not_simulated():
         return ("<!doctype html><meta name=viewport content='width=device-width'>"
                 "<p>Cette page n'est pas simulée : elle existe seulement sur le robot.</p>"
-                "<p><a href='/ui/'>Retour</a></p>")
+                "<p><a href='/'>Retour</a></p>")
 
     def on_disconnect():
         # Same as application.on_disconnect
@@ -271,7 +271,6 @@ def create_app(root, scale=1.0, allowed_origins=(), language="fr"):
         if isinstance(machine.currentState, (WaitWorkingState, CreateFieldState)):
             machine.on_socket_data({"type": "joystick", "x": 0, "y": 0})
 
-    app.add_url_rule("/", "home", lambda: redirect("/ui/"))
     app.add_url_rule("/sim", "sim", lambda: redirect("/sim/"))
     app.add_url_rule("/sim/", "sim_panel", lambda: send_from_directory(HERE, "panel.html"))
     app.add_url_rule("/sim/camera", "sim_camera", lambda: send_from_directory(HERE, "camera.svg"))

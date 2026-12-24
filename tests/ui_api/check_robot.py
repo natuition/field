@@ -63,7 +63,7 @@ class RobotContract(unittest.TestCase):
             self.assertIn("value", item)
 
     def test_pages(self):
-        for path in ("/ui/", "/ui/settings.html", "/ui/js/main.js", "/static/css/style.css"):
+        for path in ("/", "/settings.html", "/js/main.js", "/static/css/style.css"):
             self.assertEqual(call(BASE, "GET", path)[0], 200, path)
 
     def test_refusals(self):
