@@ -6,7 +6,11 @@ import { clearStatistics, showStatistics } from "./statistics.js";
 import { closeChecklist, drawChecklist, openChecklist } from "./checklist.js";
 import { map } from "./map.js";
 
-const GPS_SILENCE = 20000;
+// A robot without a position sends nothing. While it waits, positions come every second or so;
+// in the other states it may be silent for longer without any problem.
+const GPS_SILENCE = { wait_working: 5000 };
+const GPS_SILENCE_OTHER = 20000;
+const RESTART_LIMIT = 40000;
 const LEGACY = { calibrate: "calibrate", actuator_screening: "actuator_screening" };
 const GPS = {
     1: ["only_gps", "#FF9532"], 2: ["only_gps", "#FF9532"], 5: ["only_gps", "#FF9532"],
@@ -27,6 +31,7 @@ let voltage = null;
 let gps = "no_gps";
 let gpsTimer = null;
 let fields = { current: null, fields: [] };
+let lastGps = { quality: 0, time: -Infinity };
 let launching = false; // this page saw the work being launched and waits for main.py
 let length = null; // last length given by the robot
 
@@ -192,6 +197,7 @@ async function setState(next) {
 }
 
 async function loadFields() {
+        checkGps();
     fields = await robot.fields();
     drawFields();
     map.setFields(fields);
@@ -210,9 +216,10 @@ function drawGps() {
 
 function setGps(quality, age = 0) {
     clearTimeout(gpsTimer);
-    const silent = age * 1000 >= GPS_SILENCE;
-    gps = !silent && GPS[quality] ? GPS[quality][0] : "no_gps";
-    if (!silent) gpsTimer = setTimeout(() => setGps(0, GPS_SILENCE), GPS_SILENCE - age * 1000);
+    const limit = GPS_SILENCE[state && state.state] || GPS_SILENCE_OTHER;
+    const left = lastGps.time + limit - performance.now();
+    gps = left > 0 && GPS[lastGps.quality] ? GPS[lastGps.quality][0] : "no_gps";
+    if (left > 0) gpsTimer = setTimeout(checkGps, left);
     drawGps();
 }
 
@@ -221,6 +228,12 @@ function setVoltage(data) {
     const [label, color, width] = {
         ok: [data.value + " V", "#58b166", "70px"],
         bumper: ["Bumper", "#FF3232", "95px"],
+    lastGps = { quality, time: performance.now() - age * 1000 };
+    checkGps();
+}
+
+/* Also called when the state changes, because the limit depends on it */
+function checkGps() {
         resetting: ["Reseting", "#FF9532", "95px"],
     }[data.status] || ["…", "#58b166", "70px"];
     for (const indicator of document.querySelectorAll(".voltage")) {

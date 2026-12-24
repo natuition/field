@@ -232,7 +232,7 @@ class ScreensTest(PhoneTest):
         self.open_main()
         self.fault("gps_lost")
         expect(self.page.locator("#gps_quality_indicator_text")).to_have_text(
-            "Pas de GPS", timeout=25000)
+            "Pas de GPS", timeout=8000)
         self.page.locator("#start").click()
         expect(self.page.locator("#notice_text")).to_be_visible()
         # A message never blocks the button that starts and stops the work
