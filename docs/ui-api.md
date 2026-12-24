@@ -108,9 +108,21 @@ Les états sont recopiés à la main : un changement dans `state_machine/states`
 |---|---|
 | `python -m unittest discover -s tests/ui_api` | contrat complet, sur un simulateur lancé par les tests (paquet `requests` en plus) |
 | `python -m unittest tests.ui_browser.test_phone` | page au format téléphone, avec captures (Playwright) |
+| `sh tests/robot/run.sh field-ui` | vrai `application.py` et vrais états, sur du faux matériel, dans un conteneur d'une VM de dev (4 min) |
 | `python3 tests/ui_api/check_robot.py http://ROBOT` | vrai robot : lectures et demandes refusées, **aucun mouvement** |
 
-Ne lance jamais les deux premiers contre un robot.
+Ne lance jamais les trois premiers contre un robot.
+
+Le simulateur recopie les états à la main : il teste la page et l'API, pas le code du robot. Après un changement dans
+`uiWebRobot/state_machine` ou `application.py`, lance `tests/robot/run.sh`. Il enchaîne toutes les paires d'actions (zone,
+départ, reprise, calibration, actionneurs, page d'attente). Il ne prouve rien sur le vrai matériel : série, freinage,
+distances, caméra, `main.py`.
+
+## Icône sur l'écran d'accueil
+
+Sur iPhone, l'ajout marche en HTTP : la page s'ouvre sans les barres du navigateur. HTTPS servirait au mode hors ligne, et
+sur Android à une vraie installation. L'iPhone lit le style de la barre d'état quand on ajoute l'icône : après un
+changement de ces balises, supprime l'icône puis ajoute-la de nouveau.
 
 ## Essai sur le robot
 

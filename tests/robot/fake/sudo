@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nothing is restarted: only written down.
+echo "sudo $*" >> "$FAKE_DIR/actions"
