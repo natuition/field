@@ -17,10 +17,13 @@ body,
     min-height: var(--screen-height, 100%);
 }
 
-/* The phone tints its status bar with the background of the page, or with what is fixed at the top */
-html { --status-bar: env(safe-area-inset-top, 0px); }
+html {
+    --status-bar: env(safe-area-inset-top, 0px);
+    background-color: #fff; /* seen when the page is pulled past its end */
+    overscroll-behavior: none;
+}
 
-html,
+/* The phone tints its status bar with the background of the body, or with what is fixed at the top */
 body { background-color: #47a857; }
 
 .main,

@@ -370,7 +370,9 @@ class HomeScreenTest(PhoneTest):
         self.open_main()
         start = self.page.locator("#start").bounding_box()
         self.assertAlmostEqual(start["y"] + start["height"], 793 - 11, delta=2)
-        self.assertEqual(self.page.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(71, 168, 87)")
+        for element, color in (("body", "rgb(71, 168, 87)"), ("documentElement", "rgb(255, 255, 255)")):
+            self.assertEqual(self.page.evaluate(
+                "getComputedStyle(document.{}).backgroundColor".format(element)), color, element)
         self.shot("25-accueil-sous-heure")
 
     def test_page_behind_the_clock(self):
