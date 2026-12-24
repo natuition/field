@@ -165,20 +165,30 @@ class ScreensTest(PhoneTest):
         length.fill("60")
         self.page.wait_for_timeout(1500)
         self.shot("06-zone-a-valider")
-        self.page.once("dialog", lambda dialog: dialog.accept("Côté nord / 1"))
         self.page.locator("#field_button").click()
+        self.page.locator("#question_cancel").click()  # back to the length, nothing is saved
+        expect(self.page.locator("dialog")).to_have_count(0)
+        expect(length).to_be_visible()
+        self.page.locator("#field_button").click()
+        self.page.locator("#question_input").fill("Côté nord / 1")
+        self.shot("18-nom-de-zone")
+        self.page.locator("#question_accept").click()
         expect(self.page.locator("#field_selector")).to_have_value("Côté nord / 1")
         expect(self.page.locator("#start")).to_be_enabled()
         expect(self.page.locator("#continue")).to_be_disabled()
+        expect(length).to_be_hidden()
 
     def test_choose_then_remove_zone(self):
         self.open_main()
         self.page.locator("#field_selector").select_option("Zone démo 2")
         self.page.wait_for_timeout(500)
         self.assertEqual(self.call("/api/v1/fields")["current"], "Zone démo 2")
-        expect(length).to_be_hidden()
-        self.page.once("dialog", lambda dialog: dialog.accept())
         self.page.locator("#remove_field").click()
+        self.shot("19-suppression")
+        self.page.locator("#question_cancel").click()
+        self.assertEqual(len(self.call("/api/v1/fields")["fields"]), 2)
+        self.page.locator("#remove_field").click()
+        self.page.locator("#question_accept").click()
         expect(self.page.locator("#field_selector")).to_have_value("Zone démo 1")
         self.assertEqual(len(self.call("/api/v1/fields")["fields"]), 1)
 
@@ -224,7 +234,12 @@ class ScreensTest(PhoneTest):
         expect(self.page.locator("#gps_quality_indicator_text")).to_have_text(
             "Pas de GPS", timeout=25000)
         self.page.locator("#start").click()
-        expect(self.page.locator("#popup_modal_text")).to_be_visible()
+        expect(self.page.locator("#notice_text")).to_be_visible()
+        # A message never blocks the button that starts and stops the work
+        self.assertTrue(self.page.evaluate("""() => {
+            const button = document.getElementById("start"), box = button.getBoundingClientRect();
+            return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        }"""))
         self.shot("10-gps-perdu")
         self.assertEqual(self.call("/api/v1/state")["state"], "wait_working")
 
@@ -233,7 +248,7 @@ class ScreensTest(PhoneTest):
         self.page.locator("#start").click()
         expect(self.page.locator("#start")).to_have_text("Arrêt")
         self.fault("blockage")
-        expect(self.page.locator("#popup_modal_text")).to_contain_text("marche arrière")
+        expect(self.page.locator("#notice_text")).to_contain_text("marche arrière")
         self.shot("11-blocage")
         expect(self.page.locator("#continue")).to_have_text("Arrêt", timeout=40000)
 
@@ -250,10 +265,10 @@ class ScreensTest(PhoneTest):
         self.fault("network_cut")
         self.page.wait_for_timeout(1500)
         self.assertEqual(self.call("/sim/state")["speed"], 0)
-        expect(self.page.locator("#popup_modal_text")).to_contain_text("plus connecté")
+        expect(self.page.locator("#notice_text")).to_contain_text("plus connecté")
         self.shot("13-coupure")
         release()
-        expect(self.page.locator("#popup_modal_text")).to_be_hidden(timeout=30000)
+        expect(self.page.locator("#notice_text")).to_be_hidden(timeout=30000)
         self.page.wait_for_timeout(1000)
         self.assertEqual(self.call("/sim/state")["speed"], 0)
 
@@ -262,6 +277,11 @@ class ScreensTest(PhoneTest):
         self.page.locator("#open_settings").click()
         expect(self.page.locator("#save")).to_be_visible()
         self.shot("14-reglages")
+        self.page.locator("#restart_app").click()
+        expect(self.page.locator("#question_text")).to_have_text("Redémarrer l'application ?")
+        self.shot("20-redemarrage")
+        self.page.locator("#question_cancel").click()
+        expect(self.page.locator("dialog")).to_have_count(0)
         self.page.locator("#save").scroll_into_view_if_needed()
         self.shot("15-reglages-bas")
         self.page.locator("label", has_text="mode de démonstration").click()
@@ -302,7 +322,7 @@ class OtherAddressTest(PhoneTest):
             self.page.goto("{}/ui/?robot=http://127.0.0.1:{}".format(self.base, port))
             expect(self.page.locator("#view_check .voltage")).to_contain_text(" V")
             self.page.goto("{}/ui/?robot={}".format(self.base, origin))
-            expect(self.page.locator("#popup_modal_text")).to_be_visible()
+            expect(self.page.locator("#notice_text")).to_be_visible()
         finally:
             robot.terminate()
             robot.wait()
@@ -320,6 +340,8 @@ class ComputerTest(PhoneTest):
             expect(page.frame_locator("#page").locator("#view_check")).to_be_visible()
             inside = next(f for f in page.frames if f.url.endswith("/ui/index.html"))
             self.assertEqual(inside.evaluate("[innerWidth, innerHeight]"), [412, 839])
+            self.assertEqual(inside.evaluate("document.documentElement.clientWidth"), 412)
+            self.assertEqual(inside.evaluate("document.querySelector('#view_check').clientWidth"), 412)
             phone = page.locator("#phone").bounding_box()
             self.assertGreaterEqual(phone["y"], 0)
             self.assertLessEqual(phone["y"] + phone["height"], 640)
@@ -331,5 +353,3 @@ class ComputerTest(PhoneTest):
 
 if __name__ == "__main__":
     unittest.main()
-            self.assertEqual(inside.evaluate("document.documentElement.clientWidth"), 412)
-            self.assertEqual(inside.evaluate("document.querySelector('#view_check').clientWidth"), 412)

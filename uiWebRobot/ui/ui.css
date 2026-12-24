@@ -28,3 +28,144 @@ html::-webkit-scrollbar,
 .main::-webkit-scrollbar {
     display: none;
 }
+
+/* Messages and questions: js/popup.js */
+.popup--success { --popup-color: 71, 168, 87; }
+.popup--warning { --popup-color: 255, 149, 50; }
+.popup--danger { --popup-color: 222, 59, 59; }
+
+.popup__card {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border-radius: 19px;
+    background-color: #fff;
+    color: #5d6875;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.popup__card p { margin: 0; }
+
+.popup__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: rgba(var(--popup-color), .14);
+    color: rgb(var(--popup-color));
+}
+
+#notice {
+    position: fixed;
+    z-index: 500;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    pointer-events: none; /* the buttons below stay usable */
+    animation: notice-in .25s ease-out;
+}
+
+#notice[hidden] { display: none; }
+
+#notice .popup__card {
+    position: relative;
+    padding: 14px 16px;
+    border-left: 5px solid rgb(var(--popup-color));
+    box-shadow: 0 10px 30px rgba(35, 44, 60, .28);
+}
+
+#notice .popup__icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 14px;
+    font-size: 17px;
+}
+
+/* Without the robot nothing on screen is up to date: dimmed, but the stop can still be tried */
+.notice--offline::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-color: rgba(35, 44, 60, .45);
+}
+
+.notice--offline .popup__icon { animation: notice-search 1.4s ease-in-out infinite; }
+
+.popup {
+    width: calc(100% - 48px);
+    max-width: 360px;
+    margin: 20vh auto auto; /* high enough to stay above the keyboard */
+    padding: 0;
+    border: 0;
+    background: none;
+    animation: popup-in .2s ease-out;
+}
+
+.popup::backdrop { background-color: rgba(35, 44, 60, .5); }
+
+.popup .popup__card {
+    flex-direction: column;
+    padding: 26px 20px 20px;
+    text-align: center;
+}
+
+.popup .popup__icon {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 16px;
+    font-size: 24px;
+}
+
+.popup input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 16px;
+    padding: 13px 18px;
+    border: 1px solid #dee1e5;
+    border-radius: 19px;
+    outline: none;
+    background-color: #f9fafc;
+    color: #3c4654;
+    font: inherit;
+}
+
+.popup input:focus { border-color: rgb(71, 168, 87); }
+
+.popup input::placeholder { color: #a7afb9; }
+
+.popup__buttons {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin-top: 22px;
+}
+
+.popup__buttons button {
+    flex: 1;
+    min-height: 46px;
+    padding: 0 8px;
+    border: 1px solid #cfd4da;
+    border-radius: 23px;
+    background-color: #fff;
+    color: #778493;
+    font: inherit;
+    font-weight: 600;
+}
+
+.popup__buttons #question_accept {
+    border-color: rgb(var(--popup-color));
+    background-color: rgb(var(--popup-color));
+    box-shadow: 0 4px 14px rgba(var(--popup-color), .45);
+    color: #fff;
+}
+
+@keyframes notice-in { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes popup-in { from { opacity: 0; transform: scale(.94); } }
+@keyframes notice-search { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+    #notice, .popup, .notice--offline .popup__icon { animation: none; }
+}

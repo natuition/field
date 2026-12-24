@@ -1,6 +1,6 @@
 import { robot } from "./robot-client.js";
 import { loadTexts, text } from "./texts.js";
-import { alertFor, setOffline, setPopup } from "./popup.js";
+import { alertFor, askConfirm, askText, closeQuestion, setOffline, setPopup } from "./popup.js";
 import { enableJoystick, showJoystick } from "./joystick.js";
 import { clearStatistics, showStatistics } from "./statistics.js";
 import { closeChecklist, drawChecklist, openChecklist } from "./checklist.js";
@@ -13,10 +13,10 @@ const GPS = {
     4: ["gps_with_rtk", "#58b166"],
 };
 const BLOCAGE = {
-    true: ["Physical_blocage_detected", "alert-warning"],
-    reversing: ["Physical_blocage_reversing", "alert-warning"],
-    blocked: ["Physical_blocage_blocked", "alert-danger"],
-    reloading: ["Physical_blocage_reloading", "alert-success"],
+    true: ["Physical_blocage_detected", "warning"],
+    reversing: ["Physical_blocage_reversing", "warning"],
+    blocked: ["Physical_blocage_blocked", "danger"],
+    reloading: ["Physical_blocage_reloading", "success"],
 };
 
 const element = (id) => document.getElementById(id);
@@ -179,6 +179,7 @@ async function setState(next) {
     draw();
 
     if (previous && previous.state !== next.state) {
+        closeQuestion();
         if (next.state === "working") clearStatistics();
         if (["working", "wait_working"].includes(next.state)) loadTrack();
         if (next.state === "wait_working") loadFields();
@@ -272,9 +273,11 @@ const ACTIONS = {
     stop: () => {
         robot.stop().catch(() => alertFor(text("Offline")));
     },
-    validate: () => {
-        const name = (prompt(text("Choose_field_name"), "") || "").trim() || defaultFieldName();
-        send(() => robot.saveDraft(Number(element("length").value), name));
+    validate: async () => {
+        const proposed = defaultFieldName();
+        const name = await askText(text("Choose_field_name"), text("Validate"), proposed);
+        if (name === null) return; // back to the length
+        send(() => robot.saveDraft(Number(element("length").value), name || proposed));
     },
 };
 
@@ -282,8 +285,10 @@ for (const id of ["start", "continue", "field_button"]) {
     element(id).addEventListener("click", () => ACTIONS[element(id).dataset.action]());
 }
 element("demo_resume").addEventListener("click", () => send(() => robot.resumeDemo()));
-element("remove_field").addEventListener("click", () => {
-    if (confirm(text("Check_remove_zone"))) send(() => robot.removeField(element("field_selector").value));
+element("remove_field").addEventListener("click", async () => {
+    const name = element("field_selector").value; // the one on screen when the question is asked
+    const sure = await askConfirm(text("Check_remove_zone"), text("Delete"), { icon: "fa-trash", level: "danger" });
+    if (sure) send(() => robot.removeField(name));
 });
 element("wheels").addEventListener("click", () => {
     if (!element("wheels").classList.contains("disabled-wheel")) {
@@ -296,8 +301,10 @@ element("open_settings").addEventListener("click", () => {
     if (state && state.settings_available) location.href = robot.page("settings.html");
 });
 for (const label of document.querySelectorAll("[data-restart]")) {
-    label.addEventListener("click", () => {
-        if (confirm("Do you want to restart the robot application ?")) send(() => robot.restartApp());
+    label.addEventListener("click", async () => {
+        if (await askConfirm(text("Restart application") + " ?", text("Validate"), { icon: "fa-redo" })) {
+            send(() => robot.restartApp());
+        }
     });
 }
 

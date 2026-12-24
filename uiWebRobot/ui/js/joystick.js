@@ -22,8 +22,9 @@ function availableSize() {
 
 /* The stick takes the size of its container, so it can only be built once visible. */
 export function showJoystick() {
-    const size = document.getElementById("joystick").clientHeight;
-    if (stick || size === 0) return;
+    if (stick) return;
+    const size = availableSize();
+    if (size === 0) return;
     stick = new JoyStick("joystick", {
         title: "canvas_joystick", autoReturnToCenter: true, width: size, height: size });
     // joy.js does not know touchcancel: the stick would stay pushed
