@@ -37,15 +37,20 @@ etat() {
 preparer() {
     branche="${1:-dev_ui_decoupling}"
     [ ! -e "$copie" ] || erreur "$copie existe déjà : lance d'abord supprimer"
-    exclus=(--exclude=./logs/* --exclude=./uiWebRobot/logs/* --exclude=./gathered_data/* --exclude=./debug_images/*)
-    besoin=$(sudo du -sk "${exclus[@]/=.\//=$prod/}" "$prod" | cut -f1)
+    # Journaux et photos : inutiles. Modèles d'IA : jamais modifiés, la copie les lit dans la production.
+    exclus=(--exclude=./logs/* --exclude=./uiWebRobot/logs/* --exclude=./gathered_data/* --exclude=./debug_images/*
+        --exclude=./manual_photos_maker/* --exclude=*.trt --exclude=*.weights --exclude=*.onnx)
+    besoin=$(($(sudo tar -C "$prod" "${exclus[@]}" -cf - . | wc -c) / 1024))
     libre=$(df -k --output=avail "$prod" | tail -1)
-    [ "$libre" -gt $((besoin + 1048576)) ] || erreur "pas assez de place : $((besoin / 1024)) Mo à copier"
+    [ "$libre" -gt $((besoin + 512000)) ] || erreur "pas assez de place : $((besoin / 1024)) Mo à copier, et 500 Mo à garder libres"
     echo "Copie de $((besoin / 1024)) Mo…"
     mkdir "$copie"
     # En cas d'échec, pas de copie à moitié faite
     trap 'sudo rm -rf --one-file-system "$copie"; echo "Copie effacée, production intacte." >&2' EXIT
     sudo tar -C "$prod" "${exclus[@]}" -cf - . | sudo tar -C "$copie" -xpf -
+    (cd "$prod" && find . -xdev -type f \( -name '*.trt' -o -name '*.weights' -o -name '*.onnx' \) \
+        -not -path './manual_photos_maker/*' -not -path './logs/*' -print0) |
+        while IFS= read -r -d '' modele; do sudo ln -s "$prod/${modele#./}" "$copie/${modele#./}"; done
     cd "$copie"
     git fetch origin "$branche"
     git merge-base --is-ancestor HEAD FETCH_HEAD ||

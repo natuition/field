@@ -13,13 +13,15 @@ $E arreter      # retour à la production
 $E supprimer    # efface la copie ; puis rm -rf ~/essai_outil
 ```
 
-`preparer` refuse si la version du robot n'est pas dans la branche, ou s'il manque de place.
+`preparer` refuse si la version du robot n'est pas dans la branche, ou s'il ne resterait pas 500 Mo libres.
 
 Ce qui reste commun aux deux versions :
 
 - le matériel : les mouvements sont réels ;
 - les autres services (GPS NTRIP, contrôle au démarrage, état du robot), qui restent ceux de la production ;
-- la bibliothèque `darknet`, lue dans `field`.
+- la bibliothèque `darknet` et les modèles d'IA, lus dans `field` sans être modifiés : ne supprime pas `field` pendant l'essai.
+
+Les journaux et les photos ne sont pas copiés.
 
 Les zones, réglages et calibrations changés pendant l'essai restent dans la copie, et disparaissent avec elle.
 Script essayé sur un faux dossier de robot, avec un vrai systemd (Debian 13), jamais sur un robot.
