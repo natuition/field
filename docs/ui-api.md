@@ -83,7 +83,7 @@ Client Socket.IO version 2 (Flask-SocketIO 4 sur le robot).
 - Le jeton public Mapbox de l'ancienne page est recopié dans `ui/js/map.js` : il est visible par tous.
 - Restent sur l'ancienne page : calibration, contrôle des actionneurs, analyse VESC, audit et pénétrométrie, redémarrage de la machine.
 - Sur ordinateur, `/ui/` ouvre `phone.html` : la page dans un téléphone de 412 × 839 points, réduit en entier si la fenêtre est petite.
-- Différences voulues : pas de flèches du clavier, message de déconnexion au lieu d'un rechargement, stop visible même sans zone.
+- Différences voulues : pas de flèches du clavier, message de déconnexion au lieu d'un rechargement, longueur visible seulement une fois les deux points mesurés, stop visible même sans zone.
 
 ## Robot simulé
 

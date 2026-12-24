@@ -116,7 +116,8 @@ function drawZone(controls) {
         length = controls.slider;
         slider.value = length;
     }
-    slider.disabled = value !== "validate" && !waiting;
+    // Only useful once both points are measured. A new zone starts with the default length.
+    element("length_control").classList.toggle("display-none", value !== "validate");
     element("length_value").textContent = "\u00a0" + slider.value;
 }
 

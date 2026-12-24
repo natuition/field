@@ -148,15 +148,21 @@ class ScreensTest(PhoneTest):
 
     def test_zone(self):
         self.open_main()
+        length = self.page.locator("#length")
+        expect(length).to_be_hidden()
         self.page.locator("#field_button").click()
         expect(self.page.locator("#field_button")).to_have_text("Arrêt")
         self.page.wait_for_timeout(9500)
         self.assertGreater(self.call("/sim/state")["speed"], 0.9)
+        expect(length).to_be_hidden()
         self.shot("05-zone-en-cours")
         self.page.locator("#field_button").click()
         expect(self.page.locator("#field_button")).to_contain_text("Valider la zone")
         self.assertEqual(self.call("/sim/state")["speed"], 0)
-        self.page.locator("#length").fill("60")
+        expect(length).to_be_visible()
+        view = "(e => e.scrollHeight - e.clientHeight)(document.querySelector('#view_main'))"
+        self.assertLessEqual(self.page.evaluate(view), 0)  # everything fits, no scroll
+        length.fill("60")
         self.page.wait_for_timeout(1500)
         self.shot("06-zone-a-valider")
         self.page.once("dialog", lambda dialog: dialog.accept("Côté nord / 1"))
@@ -170,6 +176,7 @@ class ScreensTest(PhoneTest):
         self.page.locator("#field_selector").select_option("Zone démo 2")
         self.page.wait_for_timeout(500)
         self.assertEqual(self.call("/api/v1/fields")["current"], "Zone démo 2")
+        expect(length).to_be_hidden()
         self.page.once("dialog", lambda dialog: dialog.accept())
         self.page.locator("#remove_field").click()
         expect(self.page.locator("#field_selector")).to_have_value("Zone démo 1")

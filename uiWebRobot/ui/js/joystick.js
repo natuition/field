@@ -10,6 +10,16 @@ let held = false; // ignore the stick until it comes back to the centre
 
 function canvas() { return document.getElementById("canvas_joystick"); }
 
+/* Room left once the length control, often hidden, is shown: the stick is built only once. */
+function availableSize() {
+    const control = document.getElementById("length_control");
+    const hidden = control.classList.contains("display-none");
+    control.classList.remove("display-none");
+    const size = document.getElementById("joystick").clientHeight;
+    control.classList.toggle("display-none", hidden);
+    return size;
+}
+
 /* The stick takes the size of its container, so it can only be built once visible. */
 export function showJoystick() {
     const size = document.getElementById("joystick").clientHeight;
