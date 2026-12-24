@@ -8,8 +8,7 @@ sys.path.append('../')
 from flask_socketio import SocketIO
 
 from uiWebRobot.state_machine.State import State
-from uiWebRobot.state_machine.states.ResumeState import ResumeState
-from uiWebRobot.state_machine.states.ErrorState import ErrorState
+from uiWebRobot.state_machine import states
 from uiWebRobot.state_machine.Events import Events
 from uiWebRobot.state_machine import utilsFunction
 from uiWebRobot.state_machine.GearboxProtection import GearboxProtection
@@ -106,7 +105,7 @@ class PhysicalBlocageState(State) :
                 raise KeyboardInterrupt
             except Exception as e:
                 self.logger.write_and_flush(e + "\n")
-            return ResumeState(self.socketio, self.logger, wasPhysicallyBlocked=True, isAudit=self.isAudit)
+            return states.ResumeState(self.socketio, self.logger, wasPhysicallyBlocked=True, isAudit=self.isAudit)
         # If the robot is still blocked
         else:  
             self.__stop_thread()

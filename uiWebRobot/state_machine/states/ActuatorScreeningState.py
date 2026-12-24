@@ -4,7 +4,7 @@ sys.path.append('../')
 from flask_socketio import SocketIO
 
 from uiWebRobot.state_machine import State
-from uiWebRobot.state_machine.states.ErrorState import ErrorState
+from uiWebRobot.state_machine import states
 from uiWebRobot.state_machine.Events import Events
 from uiWebRobot.state_machine import utilsFunction
 from shared_class.robot_synthesis import RobotSynthesis
@@ -68,7 +68,7 @@ class ActuatorScreeningState(State.State):
 
         res = self.smoothie.ext_calibrate_cork()
         if res != self.smoothie.RESPONSE_OK:
-            return ErrorState(self.socketio, self.logger, res)
+            return states.ErrorState(self.socketio, self.logger, res)
 
         self.__z_motor_stats_thread =  threading.Thread(target=self.__z_motor_stats_tf, daemon=True)
         self.__z_motor_stats_thread.start()
@@ -148,18 +148,17 @@ class ActuatorScreeningState(State.State):
             self.__screening_shotting_thread = None
             res = self.smoothie.ext_cork_up()
             if res != self.smoothie.RESPONSE_OK:
-                return ErrorState(self.socketio, self.logger, res)
+                return states.ErrorState(self.socketio, self.logger, res)
             self.socketio.emit('screening_status', "paused", namespace='/server', broadcast=True)
             self.statusOfUIObject["hasStarted"]= False
             return self
         elif event == Events.ACTUATOR_SCREENING_STOP:
             self.__threads_stop_join()
-            from state_machine.states.WaitWorkingState import WaitWorkingState
             res = self.smoothie.ext_calibrate_cork()
             if res != self.smoothie.RESPONSE_OK:
-                return ErrorState(self.socketio, self.logger, res)
+                return states.ErrorState(self.socketio, self.logger, res)
             self.socketio.emit('href_to', {"href": "/", "delay": 1000}, namespace='/server', broadcast=True)
-            return WaitWorkingState(self.socketio, self.logger, False, self.smoothie, self.vesc_engine)
+            return states.WaitWorkingState(self.socketio, self.logger, False, self.smoothie, self.vesc_engine)
         else:
             try:
                 if self.smoothie is not None:
@@ -172,7 +171,7 @@ class ActuatorScreeningState(State.State):
                 raise KeyboardInterrupt
             except Exception as e:
                 self.logger.write_and_flush(e + "\n")
-            return ErrorState(self.socketio, self.logger)
+            return states.ErrorState(self.socketio, self.logger)
 
     def on_socket_data(self, data):
         return self

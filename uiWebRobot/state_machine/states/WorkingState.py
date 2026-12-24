@@ -13,9 +13,7 @@ import json
 import time
 
 from uiWebRobot.state_machine import State
-from uiWebRobot.state_machine.states import WaitWorkingState
-from uiWebRobot.state_machine.states import PhysicalBlocageState
-from uiWebRobot.state_machine.states import ErrorState
+from uiWebRobot.state_machine import states
 from uiWebRobot.state_machine.Events import Events
 from shared_class.robot_synthesis import RobotSynthesis
 from uiWebRobot.state_machine.GearboxProtection import GearboxProtection
@@ -175,7 +173,7 @@ class WorkingState(State.State):
             else:
                 self.statusOfUIObject.startButton = ButtonState.ENABLE
             self.statusOfUIObject.stopButton = ButtonState.NOT_HERE
-            return WaitWorkingState.WaitWorkingState(self.socketio, self.logger, False)
+            return states.WaitWorkingState(self.socketio, self.logger, False)
         
         elif event == Events.PHYSICAL_BLOCAGE:
             self.statusOfUIObject = FrontEndObjects(fieldButton=ButtonState.DISABLE,
@@ -241,13 +239,13 @@ class WorkingState(State.State):
                 self.statusOfUIObject.continueButton = ButtonState.ENABLE
             else:
                 self.statusOfUIObject.startButton = ButtonState.ENABLE
-            return PhysicalBlocageState.PhysicalBlocageState(self.socketio, self.logger, False)
+            return states.PhysicalBlocageState(self.socketio, self.logger, False)
         
         else:
             self._main_msg_thread_alive = False
             self._main_msg_thread.join()
             self.msgQueue.close()
-            return ErrorState.ErrorState(self.socketio, self.logger)
+            return states.ErrorState(self.socketio, self.logger)
 
     def on_socket_data(self, data):
         if data["type"] == "getStats":
@@ -274,7 +272,7 @@ class WorkingState(State.State):
             self._main_msg_thread_alive = False
             self._main_msg_thread.join()
 
-            return ErrorState.ErrorState(self.socketio, self.logger)
+            return states.ErrorState(self.socketio, self.logger)
 
     def getStatusOfControls(self):
         return self.statusOfUIObject

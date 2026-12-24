@@ -4,7 +4,7 @@ sys.path.append('../')
 from flask_socketio import SocketIO
 
 from uiWebRobot.state_machine import State
-from uiWebRobot.state_machine.states.ErrorState import ErrorState
+from uiWebRobot.state_machine import states
 from uiWebRobot.state_machine.Events import Events
 from uiWebRobot.state_machine import utilsFunction
 from config import config
@@ -58,7 +58,7 @@ class CalibrateState(State.State):
 
         res = self.smoothie.ext_calibrate_cork()
         if res != self.smoothie.RESPONSE_OK:
-            return ErrorState(self.socketio, self.logger, res)
+            return states.ErrorState(self.socketio, self.logger, res)
 
     def on_event(self, event):
         if event == Events.CALIBRATION_DETECT:
@@ -95,18 +95,17 @@ class CalibrateState(State.State):
                 "CORK_TO_CAMERA_DISTANCE_Y", self.__cork_to_camera_distance["Y"])
             res = self.smoothie.ext_calibrate_cork()
             if res != self.smoothie.RESPONSE_OK:
-                return ErrorState(self.socketio, self.logger, res)
+                return states.ErrorState(self.socketio, self.logger, res)
             self.socketio.emit(
                 'save_applied', namespace='/server', broadcast=True)
             return self
         elif event == Events.CALIBRATION_CANCEL:
-            from state_machine.states.WaitWorkingState import WaitWorkingState
             res = self.smoothie.ext_calibrate_cork()
             if res != self.smoothie.RESPONSE_OK:
-                return ErrorState(self.socketio, self.logger, res)
+                return states.ErrorState(self.socketio, self.logger, res)
             self.socketio.emit(
                 'href_to', {"href": "/", "delay": 1000}, namespace='/server', broadcast=True)
-            return WaitWorkingState(self.socketio, self.logger, False, self.smoothie, self.vesc_engine)
+            return states.WaitWorkingState(self.socketio, self.logger, False, self.smoothie, self.vesc_engine)
         else:
             try:
                 if self.smoothie is not None:
@@ -119,7 +118,7 @@ class CalibrateState(State.State):
                 raise KeyboardInterrupt
             except Exception as e:
                 self.logger.write_and_flush(e + "\n")
-            return ErrorState(self.socketio, self.logger)
+            return states.ErrorState(self.socketio, self.logger)
 
     def on_socket_data(self, data):
         if data["type"] == "run_move_to_target":
