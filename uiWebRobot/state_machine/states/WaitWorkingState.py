@@ -12,8 +12,8 @@ from uiWebRobot.state_machine.states import CreateFieldState
 from uiWebRobot.state_machine.states import StartingState
 from uiWebRobot.state_machine.states import ResumeState
 from uiWebRobot.state_machine.states import ErrorState
-from uiWebRobot.state_machine.states import CalibrateState
-from uiWebRobot.state_machine.states import ActuatorScreeningState
+from uiWebRobot.state_machine.states.CalibrateState import CalibrateState
+from uiWebRobot.state_machine.states.ActuatorScreeningState import ActuatorScreeningState
 from uiWebRobot.state_machine.Events import Events
 from shared_class.robot_synthesis import RobotSynthesis
 
