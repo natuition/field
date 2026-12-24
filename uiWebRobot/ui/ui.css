@@ -17,3 +17,14 @@
 #joystick canvas {
     touch-action: none;
 }
+
+/* A phone shows no scrollbar, a computer does. The page still scrolls. */
+html,
+.main {
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+.main::-webkit-scrollbar {
+    display: none;
+}

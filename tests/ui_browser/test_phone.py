@@ -47,7 +47,8 @@ class PhoneTest(unittest.TestCase):
              "--speed", str(SPEED)], cwd=os.path.join(ROOT, "uiWebRobot"),
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch()
+        # Playwright hides the scrollbars, a real computer shows them.
+        cls.browser = cls.playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"])
         for _ in range(50):
             try:
                 cls.call("/sim/state")
@@ -323,3 +324,5 @@ class ComputerTest(PhoneTest):
 
 if __name__ == "__main__":
     unittest.main()
+            self.assertEqual(inside.evaluate("document.documentElement.clientWidth"), 412)
+            self.assertEqual(inside.evaluate("document.querySelector('#view_check').clientWidth"), 412)
