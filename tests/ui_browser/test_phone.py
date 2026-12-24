@@ -354,6 +354,29 @@ class ScreenHeightTest(PhoneTest):
             self.shot("18-hauteur-{}".format(height))
 
 
+class HomeScreenTest(PhoneTest):
+
+    def test_status_bar(self):
+        """Opened from an iPhone icon, the page starts behind the clock."""
+        self.page.set_viewport_size({"width": 393, "height": 852})
+        self.page.add_init_script("""
+            Object.defineProperty(Navigator.prototype, "standalone", { get: () => true });""")
+        self.context.new_cdp_session(self.page).send(
+            "Emulation.setSafeAreaInsetsOverride", {"insets": {"top": 59, "bottom": 34}})
+        self.open_checklist()
+        self.shot("22-accueil-controle")
+        self.finish_checklist()
+        expect(self.page.locator("#full_screen")).to_be_hidden()
+        self.assertGreaterEqual(self.page.locator("#open_settings").bounding_box()["y"], 59)
+        self.assertEqual(self.page.locator("#view_main .header__color").bounding_box()["y"], 0)
+        start = self.page.locator("#start").bounding_box()
+        self.assertAlmostEqual(start["y"] + start["height"], 852 - 34, delta=2)
+        self.shot("23-accueil")
+        self.fault("error")
+        expect(self.page.locator("#view_error")).to_be_visible()
+        self.shot("24-accueil-erreur")
+
+
 class FullScreenTest(PhoneTest):
 
     def test_small_phone(self):

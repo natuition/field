@@ -7,6 +7,31 @@ body,
     height: var(--screen-height, 100%);
 }
 
+/* Pages longer than the screen */
+html,
+body,
+#view_check,
+#view_error,
+#view_settings {
+    height: auto;
+    min-height: var(--screen-height, 100%);
+}
+
+/* The phone tints its status bar with the background of the page */
+html { background-color: #47a857; }
+
+body {
+    isolation: isolate; /* the green band of the header stays above this white */
+    background-color: #fff;
+}
+
+.header { padding-top: env(safe-area-inset-top); }
+
+.header__color {
+    top: 0;
+    height: calc(20vh + env(safe-area-inset-top));
+}
+
 .begin__button {
     padding-bottom: max(11px, env(safe-area-inset-bottom));
 }
@@ -105,7 +130,7 @@ html::-webkit-scrollbar,
 #notice {
     position: fixed;
     z-index: 500;
-    top: 12px;
+    top: max(12px, env(safe-area-inset-top));
     left: 12px;
     right: 12px;
     pointer-events: none; /* the buttons below stay usable */
