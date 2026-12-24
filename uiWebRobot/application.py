@@ -26,6 +26,9 @@ from setting_page import SettingPageManager
 from notification import RobotStateClient
 from shared_class.robot_synthesis import RobotSynthesis
 import utility
+from ui_api import register_ui_api
+from ui_api.robot_backend import RobotBackend
+from ui_api.robot_settings import RobotSettings
 from uiWebRobot.state_machine.states import *
 import traceback
 
@@ -46,6 +49,14 @@ class UIWebRobot:
         self.init_params()
         self.demo_pause_client = utility.DemoPauseClient(
             config.DEMO_PAUSES_HOST, config.DEMO_PAUSES_PORT)
+        self.__init_ui_api()
+
+    def __init_ui_api(self):
+        # Contract in docs/ui-api.md. Without this call, only the legacy page is served.
+        def get_config(): return self.__config
+        settings = RobotSettings(get_config, self.__ui_languages, self.__reload_config)
+        register_ui_api(self.__app, self.__socketio, RobotBackend(
+            self, get_config, self.__ui_languages, settings, self.restart_ui))
 
 
     def exit(self):
