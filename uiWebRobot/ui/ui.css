@@ -1,0 +1,375 @@
+/* What style.css, copied from the legacy page, does not cover. */
+
+/* Set by js/screen.js: follows the bars of the browser */
+html,
+body,
+.main {
+    height: var(--screen-height, 100%);
+}
+
+/* Pages longer than the screen */
+html,
+body,
+#view_check,
+#view_error,
+#view_settings {
+    height: auto;
+    min-height: var(--screen-height, 100%);
+}
+
+html {
+    --status-bar: env(safe-area-inset-top, 0px);
+    background-color: #fff; /* seen when the page is pulled past its end */
+    overscroll-behavior: none;
+}
+
+/* The phone tints its status bar with the background of the body, or with what is fixed at the top */
+body { background-color: #47a857; }
+
+.main,
+.landscape {
+    isolation: isolate; /* the green band of the header stays above this white */
+    min-height: var(--screen-height, 100%);
+    background-color: #fff;
+}
+
+.installed body::before {
+    content: "";
+    position: fixed;
+    z-index: 400;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: max(6px, env(safe-area-inset-top));
+    background-color: #47a857;
+    pointer-events: none;
+}
+
+.header { padding-top: env(safe-area-inset-top); }
+
+.header__color {
+    top: 0;
+    height: calc(20vh + env(safe-area-inset-top));
+}
+
+.begin__button {
+    padding-bottom: max(11px, env(safe-area-inset-bottom));
+}
+
+/* The whole page: next to the logo, not on the map */
+.header_logo_container { display: flex; }
+
+.full-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 6px 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background-color: #58b166;
+    color: #fff;
+}
+
+#gps_quality_indicator_text { white-space: nowrap; }
+
+@media (max-width: 380px) {
+    .gps_icon { display: none; }
+}
+
+.full-screen:not(.active) .full-screen__leave,
+.full-screen.active .full-screen__enter { display: none; }
+
+/* The map was an iframe */
+#map__header {
+    position: relative;
+    overflow: hidden;
+    background-color: #5d6b45;
+}
+
+#map__header canvas.plan {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Whatever the size of the stick, the stop button stays on screen and on top */
+#joystick { min-height: 0; }
+
+.begin__button {
+    position: relative;
+    z-index: 1;
+}
+
+/* The joystick must not scroll the page */
+#joystick canvas {
+    touch-action: none;
+}
+
+/* A phone shows no scrollbar, a computer does. The page still scrolls. */
+html,
+.main {
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+.main::-webkit-scrollbar {
+    display: none;
+}
+
+/* Messages and questions: js/popup.js */
+.popup--success { --popup-color: 71, 168, 87; }
+.popup--warning { --popup-color: 255, 149, 50; }
+.popup--danger { --popup-color: 222, 59, 59; }
+
+.popup__card {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border-radius: 19px;
+    background-color: #fff;
+    color: #5d6875;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.popup__card p { margin: 0; }
+
+.popup__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: rgba(var(--popup-color), .14);
+    color: rgb(var(--popup-color));
+}
+
+#notice {
+    position: fixed;
+    z-index: 500;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    pointer-events: none; /* the buttons below stay usable */
+    animation: notice-in .25s ease-out;
+}
+
+#notice[hidden] { display: none; }
+
+#notice .popup__card {
+    position: relative;
+    padding: 14px 16px;
+    border-left: 5px solid rgb(var(--popup-color));
+    box-shadow: 0 10px 30px rgba(35, 44, 60, .28);
+}
+
+#notice .popup__icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 14px;
+    font-size: 17px;
+}
+
+/* Without the robot nothing on screen is up to date: dimmed, but the stop can still be tried */
+.notice--offline::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-color: rgba(35, 44, 60, .45);
+}
+
+.notice--offline .popup__icon { animation: notice-search 1.4s ease-in-out infinite; }
+
+.popup {
+    width: calc(100% - 48px);
+    max-width: 360px;
+    margin: 20vh auto auto; /* high enough to stay above the keyboard */
+    padding: 0;
+    border: 0;
+    background: none;
+    animation: popup-in .2s ease-out;
+}
+
+.popup::backdrop { background-color: rgba(35, 44, 60, .5); }
+
+.popup .popup__card {
+    flex-direction: column;
+    padding: 26px 20px 20px;
+    text-align: center;
+}
+
+.popup .popup__icon {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 16px;
+    font-size: 24px;
+}
+
+.popup input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 16px;
+    padding: 13px 18px;
+    border: 1px solid #dee1e5;
+    border-radius: 19px;
+    outline: none;
+    background-color: #f9fafc;
+    color: #3c4654;
+    font: inherit;
+}
+
+.popup input:focus { border-color: rgb(71, 168, 87); }
+
+.popup input::placeholder { color: #a7afb9; }
+
+.popup__buttons {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin-top: 22px;
+}
+
+.popup__buttons button {
+    flex: 1;
+    min-height: 46px;
+    padding: 0 8px;
+    border: 1px solid #cfd4da;
+    border-radius: 23px;
+    background-color: #fff;
+    color: #778493;
+    font: inherit;
+    font-weight: 600;
+}
+
+.popup__buttons #question_accept {
+    border-color: rgb(var(--popup-color));
+    background-color: rgb(var(--popup-color));
+    box-shadow: 0 4px 14px rgba(var(--popup-color), .45);
+    color: #fff;
+}
+
+@keyframes notice-in { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes popup-in { from { opacity: 0; transform: scale(.94); } }
+@keyframes notice-search { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+    #notice, .popup, .notice--offline .popup__icon { animation: none; }
+}
+
+/* Error page */
+#view_error .header { padding-bottom: 14px; }
+
+.error {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 28px;
+    text-align: center;
+    color: #778493;
+}
+
+.error__robot {
+    width: 220px;
+    max-width: 70%;
+    margin-bottom: 18px;
+}
+
+.error h1 {
+    margin: 0 0 10px;
+    color: #3c4654;
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.error p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.error__restart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    margin: 26px 0 16px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 27px;
+    background-color: rgb(71, 168, 87);
+    box-shadow: 0 4px 14px rgba(71, 168, 87, .5);
+    color: #fff;
+    font: 600 17px "Merriweather Sans", sans-serif;
+}
+
+.error__restart span { margin-left: 12px; }
+.error__restart.active { opacity: .7; }
+.error__restart.active svg { animation: error-turn 1s linear infinite; }
+
+.error .error__hint { font-size: 14px; }
+
+.error .error__safety {
+    display: flex;
+    align-items: center;
+    margin-top: 22px;
+    padding: 12px 16px;
+    border-radius: 19px;
+    background-color: rgba(255, 149, 50, .13);
+    color: #9a5a14;
+    font-size: 14px;
+    text-align: left;
+}
+
+.error__safety svg {
+    flex: none;
+    margin-right: 12px;
+    color: #ff9532;
+    font-size: 18px;
+}
+
+#error_details {
+    width: 100%;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+#error_details summary { padding: 8px; }
+
+#error_details p {
+    padding: 12px 16px;
+    border-radius: 14px;
+    background-color: #f3f4f7;
+    font: 13px/1.5 monospace;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.error__leaf {
+    transform-origin: 110px 62px;
+    animation: error-sway 3.5s ease-in-out infinite;
+}
+
+.error__eyes {
+    transform-origin: 110px 102px;
+    animation: error-blink 4.5s infinite;
+}
+
+.error__tear { animation: error-tear 3.5s ease-in infinite; }
+
+@keyframes error-turn { to { transform: rotate(360deg); } }
+@keyframes error-sway { 50% { transform: rotate(7deg); } }
+@keyframes error-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes error-tear {
+    0% { opacity: 0; transform: translateY(-4px); }
+    25%, 60% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .error__leaf, .error__eyes, .error__tear { animation: none; }
+}

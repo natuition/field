@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violette</title>
+    <link rel="shortcut icon" href="../static/icon.png">
+    <style>
+        /* The iframe keeps the size of a phone (Pixel 7), so vh, vw and orientation are right.
+           When the window is too small, the whole phone is scaled, never the page alone. */
+        html, body { height: 100%; margin: 0; }
+        body { display: flex; align-items: center; justify-content: center; overflow: hidden; background: #e9ecef; }
+        #phone {
+            flex: none; box-sizing: border-box; width: 436px; height: 899px; padding: 12px;
+            border-radius: 52px; background: #15171a;
+            box-shadow: 0 0 0 2px #3a3e44, 0 24px 60px rgba(0, 0, 0, .3);
+        }
+        #screen { height: 100%; overflow: hidden; border-radius: 40px; background: #15171a; }
+        #status {
+            position: relative; box-sizing: border-box; height: 36px; padding: 0 28px;
+            font: 500 14px/36px system-ui, sans-serif; color: #fff;
+        }
+        #status::after {
+            content: ""; position: absolute; top: 11px; left: 50%; width: 14px; height: 14px;
+            margin-left: -7px; border-radius: 50%; background: #2c3036;
+        }
+        iframe { display: block; width: 412px; height: 839px; border: 0; background: #fff; }
+    </style>
+</head>
+
+<body>
+    <div id="phone">
+        <div id="screen">
+            <div id="status"></div>
+            <iframe id="page" title="Interface du robot"></iframe>
+        </div>
+    </div>
+    <script>
+        const phone = document.getElementById("phone");
+        function fit() {
+            const scale = Math.min(1, (innerHeight - 32) / phone.offsetHeight, (innerWidth - 32) / phone.offsetWidth);
+            phone.style.transform = `scale(${scale})`;
+        }
+        function clock() {
+            document.getElementById("status").textContent =
+                new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        }
+        addEventListener("resize", fit);
+        fit();
+        clock();
+        setInterval(clock, 5000);
+        document.getElementById("page").src = "index.html" + location.search;
+    </script>
+</body>
+
+</html>

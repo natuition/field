@@ -1,0 +1,17 @@
+[Unit]
+Description=Simulated robot for the phone page
+After=network-online.target
+
+[Service]
+User=dev
+WorkingDirectory=/opt/field-ui/uiWebRobot
+ExecStart=/opt/field-ui-venv/bin/python -m simulator --host 0.0.0.0 --port 8000 --data /var/lib/field-ui --allow-origin https://field-ui.dev.natuition.com
+Restart=on-failure
+StateDirectory=field-ui
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

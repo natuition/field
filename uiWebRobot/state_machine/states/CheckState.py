@@ -4,7 +4,7 @@ sys.path.append('../')
 from config import config
 from uiWebRobot.state_machine import utilsFunction
 from uiWebRobot.state_machine.Events import Events
-from uiWebRobot.state_machine.states import WaitWorkingState
+from uiWebRobot.state_machine import states
 from uiWebRobot.state_machine import State
 from shared_class.robot_synthesis import RobotSynthesis
 import signal
@@ -89,7 +89,7 @@ class CheckState(State.State):
                     self.logger.write_and_flush(msg + "\n")
                     print(msg)
                 os.system("sudo systemctl restart ntripClient.service")
-            return WaitWorkingState.WaitWorkingState(self.socketio, self.logger, False, vesc_engine=self.vesc_engine)
+            return states.WaitWorkingState(self.socketio, self.logger, False, vesc_engine=self.vesc_engine)
         
         else:
             self.socketio.emit(

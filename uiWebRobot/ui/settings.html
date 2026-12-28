@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+    <!-- Opened from the home screen of the phone, the page has no browser bars. -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- The green of the page goes up behind the clock. Read when the icon is added to the home screen. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#47a857">
+    <link rel="apple-touch-icon" href="../static/icon.png">
+    <title>Violette</title>
+    <script src="js/phone-frame.js"></script>
+    <!-- Every address is relative: this page can be served by another machine. -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="ui.css">
+    <link rel="shortcut icon" href="../static/icon.png">
+    <!-- Loaded aside: without Internet the page must not wait for it. -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <script defer src="../static/fontawesome/solid.min.js"></script>
+    <script defer src="../static/fontawesome/fontawesome.min.js"></script>
+    <script defer src="../static/js/socket.io.min.js"></script>
+    <script type="module" src="js/settings.js"></script>
+</head>
+
+<body>
+    <div class="main" id="view_settings">
+        <header class="header header__begin header__color--checklist">
+            <div class="header__info">
+                <div class="header__info--logo">
+                    <img src="../static/logo.png" alt="Logo">
+                </div>
+                <div class="header__info--model--voltage">
+                    <div class="header__info--model">
+                        <p data-serial></p>
+                    </div>
+                </div>
+            </div>
+            <div class="header__title" data-text="Settings"></div>
+        </header>
+        <section class="setting" id="settings"></section>
+    </div>
+</body>
+
+</html>

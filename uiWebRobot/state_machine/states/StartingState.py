@@ -3,8 +3,7 @@ sys.path.append('../')
 
 from flask_socketio import SocketIO
 from uiWebRobot.state_machine import State
-from uiWebRobot.state_machine.states import WorkingState
-from uiWebRobot.state_machine.states import ErrorState
+from uiWebRobot.state_machine import states
 from uiWebRobot.state_machine.Events import Events
 from uiWebRobot.state_machine.FrontEndObjects import FrontEndObjects, ButtonState, AuditButtonState
 from uiWebRobot.state_machine import utilsFunction
@@ -48,14 +47,14 @@ class StartingState(State.State):
         if event == Events.CONFIG_IS_SET:
             self.statusOfUIObject.startButton = ButtonState.NOT_HERE
             self.statusOfUIObject.stopButton = True
-            return WorkingState.WorkingState(self.socketio, self.logger, self.isAudit, False)
+            return states.WorkingState(self.socketio, self.logger, self.isAudit, False)
         else:
-            return ErrorState.ErrorState(self.socketio, self.logger)
+            return states.ErrorState(self.socketio, self.logger)
 
     def on_socket_data(self, data):
         if data["type"] == 'getInputVoltage':
             return self
-        return ErrorState.ErrorState(self.socketio, self.logger)
+        return states.ErrorState(self.socketio, self.logger)
 
     def getStatusOfControls(self):
         return self.statusOfUIObject
